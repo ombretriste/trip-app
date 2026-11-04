@@ -2,7 +2,7 @@
 
 *by OmT Finance*
 
-Versión **0.3.0** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
+Versión **0.3.1** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
 
 App web instalable (PWA) para organizar los viajes: plan día a día, documentos de cada viajero en regla (con DocCTRL), gastos y maleta. Mismo estilo que las demás apps de OmT, en tonos coral.
 
@@ -32,6 +32,10 @@ Como DocCTRL y TaskCTRL (`api/sync.js`): usuario y contraseña derivan con PBKDF
 2. Comprueba `https://<tu-app>.vercel.app/api/sync`: debe decir `"configured": true`.
 
 Los datos se guardan en el propio dispositivo (`localStorage`, `tripctrl:v1`).
+
+## Seguridad
+
+- **Política de seguridad (CSP) y cabeceras** en `vercel.json`, como en las demás apps de OmT: solo se ejecuta código de la propia app (nada en línea: lo que iba en `index.html` está en `boot.js`), solo se conecta a su propio servidor, no se puede incrustar en otra web (`frame-ancestors 'none'`), `nosniff`, `no-referrer` y sin permiso de cámara, micrófono ni ubicación.
 
 ## Analítica
 
