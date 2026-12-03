@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en la pantalla de inicio). Arreglos y ajustes: 0.x.y; novedades: 0.x.0.
-const APP_VERSION = '0.3.2';
+const APP_VERSION = '0.4.0';
 // Uso de la app en Vercel Analytics: es una sola página, así que cada función se cuenta como una
 // página virtual. Solo se envía el nombre de la función, nunca datos de la app.
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -41,6 +41,8 @@ const ICONS = {
   edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  chevron: '<path d="M7 10l5 5 5-5"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
@@ -60,22 +62,37 @@ const ICONS = {
 const icon = (name, size = 22) =>
   `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.doc}</svg>`;
 
-// Logo de TripCTRL: anillo fino, anillo discontinuo, arco (la ruta) y avión de líneas finas
+// Logo de TripCTRL (by OmT Finance), como UnderCTRL 2.0: avión blanco con su ruta sobre un cuadrado
+// redondeado con degradado coral. En la entrada el cuadrado aparece, sale el punto de partida, la ruta
+// se traza, el avión se dibuja y un brillo lo recorre (clases lg-*, animadas solo dentro de .splash).
+// Cada logo lleva sus propios id.
 let logoCount = 0;
 function logoSVG(size) {
-  const id = `tc-g${logoCount++}`;
+  const n = logoCount++;
   return `
     <svg class="logo-mark" viewBox="0 0 120 120" width="${size}" height="${size}" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <defs>
-        <linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stop-color="#e11d48"/><stop offset=".55" stop-color="#fb7185"/><stop offset="1" stop-color="#fecdd3"/>
+        <linearGradient id="tc-bg${n}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#be123c"/><stop offset=".55" stop-color="#f43f5e"/><stop offset="1" stop-color="#fb7185"/>
         </linearGradient>
+        <linearGradient id="tc-gl${n}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="tc-sh${n}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <clipPath id="tc-cl${n}"><rect width="120" height="120" rx="26.9"/></clipPath>
       </defs>
-      <circle cx="60" cy="60" r="52" stroke="url(#${id})" stroke-width="1.2" opacity=".55"/>
-      <circle cx="60" cy="60" r="42" stroke="url(#${id})" stroke-width=".8" stroke-dasharray="2 5" opacity=".6"/>
-      <path class="logo-arc" pathLength="1" d="M60 8 A52 52 0 1 1 14.97 86" stroke="url(#${id})" stroke-width="3"/>
-      <circle class="logo-dot" cx="14.97" cy="86" r="3" fill="#fb7185" stroke="none"/>
-      <path transform="rotate(45 60 60)" d="M60 30c3 0 4 4 4 8v14l22 12v6l-22-6v12l7 5v5l-11-3-11 3v-5l7-5v-12l-22 6v-6l22-12v-14c0-4 1-8 4-8z" stroke="url(#${id})" stroke-width="1.8"/>
+      <g class="lg-tile">
+        <rect width="120" height="120" rx="26.9" fill="url(#tc-bg${n})"/>
+        <rect width="120" height="120" rx="26.9" fill="url(#tc-gl${n})"/>
+      </g>
+      <g clip-path="url(#tc-cl${n})"><rect class="lg-shine" x="-50" y="-10" width="34" height="140" fill="url(#tc-sh${n})"/></g>
+      <path class="lg-route" d="M23 99c3-13 11-21 23-24" stroke="#fff" stroke-width="4.5" stroke-dasharray="1 8.5"/>
+      <circle class="lg-dot" cx="23" cy="99" r="4.5" fill="#fff" stroke="none"/>
+      <g transform="translate(65 55) rotate(45) scale(.92) translate(-60 -58)">
+        <path class="lg-doc" pathLength="1" d="M60 30c3 0 4 4 4 8v14l22 12v6l-22-6v12l7 5v5l-11-3-11 3v-5l7-5v-12l-22 6v-6l22-12v-14c0-4 1-8 4-8z" stroke="#fff" stroke-width="5"/>
+      </g>
     </svg>`;
 }
 document.querySelectorAll('[data-logo]').forEach((el) => { el.innerHTML = logoSVG(Number(el.dataset.logo)); });
@@ -1368,6 +1385,7 @@ const MENU = [
   { label: 'Opciones de visualización', icon: 'palette', run: () => openDisplaySheet() },
   { label: 'Exportar copia', icon: 'download', run: () => exportBackup() },
   { label: 'Importar copia', icon: 'upload', run: () => $('import-input').click() },
+  { label: 'Instrucciones de uso', icon: 'help', run: () => openHelpSheet() },
   { label: 'Información', icon: 'info', run: () => openInfoSheet() },
 ];
 
@@ -1400,6 +1418,70 @@ document.addEventListener('click', (e) => {
 });
 window.addEventListener('resize', closeMenu);
 
+// ---------- Instrucciones de uso (menú ⋯) ----------
+// Textos fijos. Cada apartado se abre y se cierra tocándolo; los abiertos se recuerdan mientras la app esté abierta.
+const HELP = [
+  { icon: 'suitcase', title: 'Primeros pasos', items: [
+    '<b>Instálala en el móvil</b> para abrirla como una app más: en el iPhone o iPad, desde Safari, botón Compartir › <b>Añadir a pantalla de inicio</b>; en Android, desde Chrome, menú de los tres puntos › <b>Instalar aplicación</b>. En el ordenador funciona en el navegador.',
+    'Pulsa <b>Nuevo viaje</b> y pon el destino, las fechas de ida y vuelta, dónde es (España, Europa o resto del mundo), quién viaja y, si quieres, un presupuesto. Para verla con datos, en la pantalla vacía tienes <b>Ver un viaje de ejemplo</b>.',
+    'Arriba se ve el <b>próximo viaje</b> con la cuenta atrás (o «En curso» mientras dura), cuántos viajes tienes por delante, los días de viaje del año y los documentos pendientes de revisar.',
+    'Los viajes se filtran en <b>Próximos</b>, <b>Pasados</b> o <b>Todos</b>, y el buscador encuentra destinos, notas, reservas, lugares y localizadores.',
+  ] },
+  { icon: 'route', title: 'El plan día a día', items: [
+    'Al abrir un viaje, la pestaña <b>Plan</b> tiene un bloque por día. Con el <b>+</b> de cada día (o <b>Añadir al plan</b>) apuntas vuelos, trenes o buses, coche de alquiler, alojamiento, actividades, restaurantes u otras cosas.',
+    'Cada parte lleva hora, lugar, <b>localizador</b> y precio. Al tocarla se edita; desde ahí puedes <b>copiar el localizador</b> o <b>ver el lugar en el mapa</b>.',
+    'El alojamiento y el coche tienen fecha de salida o devolución: los días siguientes aparecen recordados encima del plan de ese día.',
+    '<b>Al calendario</b> descarga un archivo con el viaje entero y cada reserva, para añadirlo al calendario del móvil o del ordenador.',
+  ] },
+  { icon: 'passport', title: 'Papeles', items: [
+    'La pestaña <b>Papeles</b> dice qué necesita cada viajero según el destino: el <b>DNI</b> en España; <b>DNI o pasaporte</b> y la <b>tarjeta sanitaria europea</b> en Europa; <b>pasaporte</b> fuera de Europa, y el <b>carnet de conducir</b> si hay coche de alquiler.',
+    'Fuera de Europa se añaden el <b>visado o autorización de entrada</b>, el <b>seguro de viaje</b> y, con coche, el <b>permiso internacional</b>: márcalos cuando los tengas.',
+    'Sin DocCTRL, cada documento se marca a mano como comprobado. Con DocCTRL vinculado, se comprueba la caducidad sola (ver el apartado siguiente).',
+    'Lo que falta por revisar se cuenta en el número de la pestaña y en el resumen de arriba.',
+  ] },
+  { icon: 'link', title: 'Vínculo con DocCTRL', items: [
+    'Si guardas tus documentos en <b>DocCTRL</b>, TripCTRL lee la caducidad del DNI, pasaporte, tarjeta sanitaria europea y carnet de conducir de cada viajero y te avisa si alguno <b>caduca antes o durante el viaje</b>, o si al pasaporte le quedan <b>menos de 6 meses</b> a la vuelta.',
+    'Para vincularlas: activa la <b>sincronización en la nube</b> aquí con el mismo usuario que en DocCTRL y luego <b>⋯ › Vínculo con DocCTRL</b> con la contraseña de DocCTRL (no se guarda).',
+    'Los viajeros se emparejan <b>por el nombre</b>: ponles el mismo que en DocCTRL. En <b>⋯ › Viajeros</b> puedes traer de golpe las personas de DocCTRL.',
+    'Solo se lee el tipo de documento y su caducidad, nunca números ni fotos. Desde cada documento, ↗ lo abre en DocCTRL y <b>+</b> abre DocCTRL para añadir el que falta.',
+  ] },
+  { icon: 'wallet', title: 'Gastos y maleta', items: [
+    '<b>Gastos</b> suma lo reservado en el plan y lo que apuntes allí (comidas, taxis, compras…), lo reparte por categorías y, si hay varios viajeros, por persona. Con presupuesto, la barra dice cuánto queda o cuánto te pasas.',
+    '<b>Maleta</b> es una lista para ir marcando lo que ya has metido. <b>Lista básica</b> añade lo típico según el destino (adaptador fuera de Europa, carnet si hay coche…) y <b>Desmarcar todo</b> la deja lista para el siguiente viaje.',
+  ] },
+  { icon: 'cloud', title: 'Nube, copias y estilo', items: [
+    '<b>⋯ › Sincronización en la nube</b>: con un usuario y una contraseña, tus viajes se mantienen iguales en todos tus dispositivos y con quien viaja contigo. Para crear la cuenta hace falta la clave de registro. Si cambiáis el mismo viaje a la vez, se queda el último cambio.',
+    'Los viajes se <b>cifran en tu dispositivo</b> antes de subirse: nadie más puede leerlos. Si olvidas la contraseña, los datos de la nube no se pueden recuperar.',
+    '<b>⋯ › Exportar copia</b> guarda un archivo con todos tus viajes; <b>Importar copia</b> lo carga en otro dispositivo (sustituye lo que haya).',
+    '<b>⋯ › Opciones de visualización</b>: modo oscuro, claro o automático y el estilo: <b>Apple</b> (por defecto, fondo liso y colores del sistema) u <b>OmT</b> (el de siempre, con fondos de color a elegir).',
+  ] },
+];
+const helpOpen = new Set();
+function openHelpSheet() {
+  closeSheet();
+  const back = document.createElement('div');
+  back.className = 'sheet-backdrop';
+  back.innerHTML = `
+    <div class="sheet help-sheet" role="dialog" aria-modal="true" aria-label="Instrucciones de uso">
+      <h2 class="sheet-title">Instrucciones de uso</h2>
+      <p class="muted small">Toca cada apartado para ver cómo funciona.</p>
+      <div class="help-list">${HELP.map((h, i) => `
+        <details class="help-sec" data-h="${i}" ${helpOpen.has(i) ? 'open' : ''}>
+          <summary><span class="help-icon">${icon(h.icon, 20)}</span><b>${h.title}</b><span class="help-chev">${icon('chevron', 18)}</span></summary>
+          <ul>${h.items.map((t) => `<li>${t}</li>`).join('')}</ul>
+        </details>`).join('')}
+      </div>
+      <div class="body-actions"><button class="done-btn" type="button">Listo</button></div>
+    </div>`;
+  document.body.append(back);
+  back.addEventListener('click', (e) => { if (e.target === back) closeSheet(); });
+  back.querySelector('.done-btn').addEventListener('click', closeSheet);
+  back.querySelectorAll('.help-sec').forEach((d) => d.addEventListener('toggle', () => {
+    const i = Number(d.dataset.h);
+    if (d.open) helpOpen.add(i); else helpOpen.delete(i);
+  }));
+}
+
 function openInfoSheet() {
   closeSheet();
   const back = document.createElement('div');
@@ -1421,20 +1503,22 @@ function openInfoSheet() {
 // ---------- Opciones de visualización (modo y fondo) ----------
 
 const WALLS = {
-  coral: { name: 'Coral', c: ['251 113 133', '254 205 211', '251 146 60', '225 29 72'] },
-  laguna: { name: 'Laguna', c: ['45 212 191', '153 246 228', '56 189 248', '13 148 136'] },
-  atardecer: { name: 'Atardecer', c: ['251 146 60', '253 186 116', '244 114 182', '190 24 93'] },
-  noche: { name: 'Noche', c: ['129 140 248', '165 180 252', '96 165 250', '67 56 202'] },
+  coral: { name: 'Coral', c: ['244 63 94', '251 146 60', '236 72 153', '245 158 11'] },
+  laguna: { name: 'Laguna', c: ['20 184 166', '6 182 212', '34 197 94', '14 165 233'] },
+  atardecer: { name: 'Atardecer', c: ['249 115 22', '245 158 11', '219 39 119', '168 85 247'] },
+  noche: { name: 'Noche', c: ['99 102 241', '168 85 247', '37 99 235', '236 72 153'] },
 };
 const lightQuery = matchMedia('(prefers-color-scheme: light)');
-let display = { theme: 'auto', wall: 'coral', ...load(DISPLAY_KEY, {}) };
+let display = { theme: 'auto', wall: 'coral', ui: 'apple', ...load(DISPLAY_KEY, {}) };
 if (!WALLS[display.wall]) display.wall = 'coral';
 
 function applyDisplay() {
   const light = display.theme === 'light' || (display.theme === 'auto' && lightQuery.matches);
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
   document.documentElement.dataset.wall = display.wall;
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#fdf3f5' : '#120a0c');
+  const apple = display.ui !== 'omt'; // estilo Apple por defecto, como UnderCTRL 2.0; OmT es el de siempre
+  document.documentElement.dataset.ui = apple ? 'apple' : 'omt';
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', apple ? (light ? '#f2f2f7' : '#000000') : light ? '#fdf3f5' : '#120a0c');
 }
 lightQuery.addEventListener('change', () => { if (display.theme === 'auto') applyDisplay(); });
 
@@ -1458,14 +1542,26 @@ function openDisplaySheet() {
           `<button type="button" data-theme-opt="${v}" class="${display.theme === v ? 'on' : ''}" aria-pressed="${display.theme === v}">${l}</button>`).join('')}
       </div>
       <p class="muted small">${display.theme === 'auto' ? 'Sigue el modo claro u oscuro del sistema.' : '&nbsp;'}</p>
-      <p class="opt-label">Fondo</p>
+      <p class="opt-label">Estilo</p>
+      <div class="seg" role="group" aria-label="Estilo">
+        ${[['apple', 'Apple'], ['omt', 'OmT']].map(([v, l]) =>
+          `<button type="button" data-ui-opt="${v}" class="${(display.ui === 'omt' ? 'omt' : 'apple') === v ? 'on' : ''}" aria-pressed="${(display.ui === 'omt' ? 'omt' : 'apple') === v}">${l}</button>`).join('')}
+      </div>
+      <p class="muted small">${display.ui === 'omt' ? 'El estilo de siempre, con fondos de color.' : 'Como las apps de Apple: fondo liso, listas agrupadas y colores del sistema.'}</p>
+      ${display.ui === 'omt' ? `<p class="opt-label">Fondo</p>
       <div class="walls">
         ${Object.entries(WALLS).map(([k, w]) =>
           `<button type="button" class="wall ${display.wall === k ? 'on' : ''}" data-wall-opt="${k}" style="background:${wallPreview(k)}" aria-pressed="${display.wall === k}">${w.name}</button>`).join('')}
-      </div>
+      </div>` : ''}
       <div class="body-actions"><button class="done-btn" type="button" data-done>Listo</button></div>`;
     sheet.querySelectorAll('[data-theme-opt]').forEach((b) => b.addEventListener('click', () => {
       display.theme = b.dataset.themeOpt;
+      save(DISPLAY_KEY, display);
+      applyDisplay();
+      draw();
+    }));
+    sheet.querySelectorAll('[data-ui-opt]').forEach((b) => b.addEventListener('click', () => {
+      display.ui = b.dataset.uiOpt;
       save(DISPLAY_KEY, display);
       applyDisplay();
       draw();
@@ -1528,10 +1624,12 @@ document.querySelector('main').addEventListener('click', (e) => {
 
 // ---------- Pantalla de inicio ----------
 
-// Sin botón Entrar: el logo aparece (el arco se dibuja), se ve un instante y se pasa sola a la app
-// con la transición de cristal, como en ChatCTRL.
-const SPLASH_HOLD_MS = 1700;
-const SPLASH_OUT_MS = 1200;
+// Sin botón Entrar: el icono aparece, se dibuja el avión, lo recorre un brillo y se pasa sola a la app
+// con la transición de cristal, como en UnderCTRL 2.0. La espera acaba cuando el brillo lo ha recorrido
+// una vez: si se cambian los tiempos de .lg-shine en styles.css, hay que cambiarlos aquí también.
+const SHINE_DELAY_MS = 600, SHINE_CYCLE_MS = 2400;
+const SPLASH_HOLD_MS = SHINE_DELAY_MS + SHINE_CYCLE_MS * 0.41 + 100;
+const SPLASH_OUT_MS = 700;
 function enterApp() {
   const body = document.body;
   if (!$('splash') || body.classList.contains('entering')) return;

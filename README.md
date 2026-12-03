@@ -2,9 +2,17 @@
 
 *by OmT Finance*
 
-Versión **0.3.2** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
+Versión **0.4.0** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
 
 App web instalable (PWA) para organizar los viajes: plan día a día, documentos de cada viajero en regla (con DocCTRL), gastos y maleta. Mismo estilo que las demás apps de OmT, en tonos coral.
+
+## Estilo (desde la 0.4.0, como UnderCTRL 2.0, PayCTRL 2.0 y el resto de apps)
+
+- **Estilo Apple por defecto**: fondo liso negro o gris claro, lista de viajes y filas del plan, papeles y maleta en tarjetas agrupadas con separadores, iconos en cuadrados de color, cifras en SF Pro Rounded, barras de material translúcido y colores del sistema (`html[data-ui="apple"]`, bloque al final de `styles.css`). El **estilo OmT** de siempre (fondos de color) queda como opción en ⋯ → Opciones de visualización (`display.ui`, también en `boot.js` antes de pintar).
+- **Icono nuevo**: avión blanco con su ruta de puntos sobre un cuadrado con degradado coral (`logoSVG`, `icons/icon.svg`; PNG con `qlmanage -t -s 512` + `sips`, el maskable con el dibujo al 80 %).
+- **Entrada el doble de rápida**: el icono aparece, sale el punto de partida, se traza la ruta, se dibuja el avión y lo recorre un brillo (`.lg-*` en `.splash`); el cristal dura 0,7 s. `SHINE_DELAY_MS`/`SHINE_CYCLE_MS` en `app.js` deben coincidir con `.lg-shine`.
+- Fondos OmT con colores más vivos y distintos entre sí.
+- **Instrucciones de uso** en el menú ⋯ (apartados plegables).
 
 ## Funcionamiento
 
