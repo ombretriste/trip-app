@@ -964,6 +964,12 @@ main > * {
 :root[data-ui="apple"] .item-title { font-size: 17px; font-weight: 600; }
 :root[data-ui="apple"] .trip-card.past { opacity: 1; }
 :root[data-ui="apple"] .trip-card.past .item-icon { background: #8e8e93; }
+@media (min-width: 700px) {
+  /* En pantallas anchas los viajes van en dos columnas: cada uno con su propio fondo */
+  :root[data-ui="apple"] .list .items { gap: 8px; background: transparent; border-radius: 0; overflow: visible; }
+  :root[data-ui="apple"] .list .item { background: var(--surface); border-radius: var(--radius); }
+  :root[data-ui="apple"] .list .item + .item::after { display: none; }
+}
 
 /* Ficha del viaje: filas agrupadas sobre el gris de la hoja */
 :root[data-ui="apple"] .plan-list, :root[data-ui="apple"] .pack-list { gap: 0; background: var(--surface-2); border-radius: var(--radius); overflow: hidden; }
