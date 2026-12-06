@@ -1036,3 +1036,56 @@ main > * {
 :root[data-ui="apple"] .detail-sheet .sheet-head .sheet-title { font-size: 22px; font-weight: 700; }
 :root[data-ui="apple"] .menu { border-radius: 13px; box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
 :root[data-ui="apple"] .menu-item svg { color: var(--accent); }
+
+/* ---------- Próximo viaje: tarjeta llamativa (como el próximo plan de BingAPP) ---------- */
+.summary.hero { display: grid; gap: 12px; }
+.summary.hero .tiles { margin-top: 0; }
+.summary.hero .tiles div { background: var(--surface); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.next-card {
+  --grad-card: linear-gradient(135deg, #fb923c 0%, #f43f5e 55%, #be123c 100%);
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; width: 100%;
+  padding: 16px 16px 14px; border: 0; border-radius: 22px; text-align: left; color: #fff;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%), var(--grad-card);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--shadow-card, #e11d48) 32%, transparent);
+}
+.next-card.anim { animation: nc-in .5s cubic-bezier(.2, .8, .2, 1) both; }
+/* Un degradado por destino: España en verdes, Europa en azules, resto del mundo en coral */
+.next-card.region-es { --grad-card: linear-gradient(135deg, #a3e635 0%, #22c55e 50%, #0d9488 100%); --shadow-card: #16a34a; }
+.next-card.region-eu { --grad-card: linear-gradient(135deg, #38bdf8 0%, #3b82f6 50%, #6d28d9 100%); --shadow-card: #2563eb; }
+.next-card.region-world { --grad-card: linear-gradient(135deg, #fbbf24 0%, #f97316 45%, #e11d48 100%); --shadow-card: #e11d48; }
+.next-card:active { transform: scale(.985); }
+.nc-shine { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .28) 45%, transparent 60%); transform: translateX(-100%); animation: nc-shine 5s 1.2s ease-in-out infinite; pointer-events: none; }
+.nc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.nc-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .22); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.nc-count { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.nc-count b { font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -0.02em; }
+.nc-count small { font-size: 13px; font-weight: 600; opacity: .9; margin-top: 3px; }
+.nc-body { display: flex; align-items: center; gap: 14px; }
+.nc-emoji { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 20px; background: rgba(255, 255, 255, .95); font-size: 36px; box-shadow: 0 6px 16px rgba(0, 0, 0, .15); animation: nc-bob 3s ease-in-out infinite; }
+.nc-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.nc-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; }
+.nc-when { font-size: 15px; font-weight: 500; opacity: .95; }
+.nc-where { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; opacity: .92; min-width: 0; }
+.nc-where svg { flex: none; }
+.nc-progress { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .28); overflow: hidden; }
+.nc-progress i { display: block; height: 100%; border-radius: inherit; background: #fff; }
+.nc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.nc-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .2); font-size: 12px; font-weight: 600; }
+.nc-chip.warn { background: #fff; color: #c2410c; }
+.nc-foot { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .25); }
+.nc-tap { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; font-weight: 600; opacity: .95; }
+.av-stack { display: inline-flex; }
+.av-stack .av { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 10px; font-weight: 700; box-shadow: 0 0 0 2px rgba(255, 255, 255, .6); }
+.av-stack .av + .av { margin-left: -8px; }
+.av-stack .av.more { background: rgba(0, 0, 0, .3); }
+@keyframes nc-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+@keyframes nc-shine { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
+@keyframes nc-bob { 50% { transform: translateY(-3px) rotate(-4deg); } }
+@media (max-width: 380px) {
+  .nc-title { font-size: 21px; }
+  .nc-count b { font-size: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .next-card, .nc-shine, .nc-emoji { animation: none !important; }
+}
+:root[data-ui="apple"] .summary.hero .tiles div { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }

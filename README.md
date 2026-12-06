@@ -2,7 +2,7 @@
 
 *by OmT Finance*
 
-Versión **0.4.1** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
+Versión **0.5.0** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
 
 App web instalable (PWA) para organizar los viajes: plan día a día, documentos de cada viajero en regla (con DocCTRL), gastos y maleta. Mismo estilo que las demás apps de OmT, en tonos coral.
 
@@ -17,7 +17,7 @@ App web instalable (PWA) para organizar los viajes: plan día a día, documentos
 ## Funcionamiento
 
 - Pantalla de inicio con el logo; al pulsar **Entrar** se pasa a la app. Siempre en vertical.
-- **Próximo viaje**: cuenta atrás (o «En curso · día X de N»), viajes próximos, días de viaje del año y avisos de documentos.
+- **Próximo viaje** (desde la 0.5.0, como el próximo plan de BingAPP): tarjeta de colores según el destino (España en verdes, Europa en azules, resto del mundo en coral) con un brillo que la recorre, el emoji del destino, la cuenta atrás en grande («24 días», «Mañana», «Hoy» o «Día 2 de 4» con barra de progreso), lo siguiente del plan, chips de papeles, maleta y presupuesto, y los viajeros en círculos de colores. Debajo, viajes próximos, días de viaje del año y documentos pendientes.
 - Filtro **Próximos / Pasados / Todos** y buscador (destino, notas, reservas, lugares…).
 - **Viaje**: destino, ida y vuelta, dónde (España, Europa UE/Schengen o resto del mundo), quién viaja, presupuesto y notas. Ficha con cuatro pestañas:
   - **Plan**: un bloque por día con vuelos, trenes o buses, coche de alquiler, alojamiento, actividades, restaurantes y otros, con hora, lugar (enlace al mapa), localizador (se copia con un toque) y precio. Alojamiento y coche muestran los días que siguen activos. **Al calendario** descarga un `.ics` con el viaje y cada reserva.

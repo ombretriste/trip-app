@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en la pantalla de inicio). Arreglos y ajustes: 0.x.y; novedades: 0.x.0.
-const APP_VERSION = '0.4.1';
+const APP_VERSION = '0.5.0';
 // Uso de la app en Vercel Analytics: es una sola página, así que cada función se cuenta como una
 // página virtual. Solo se envía el nombre de la función, nunca datos de la app.
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -42,6 +42,7 @@ const ICONS = {
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   chevron: '<path d="M7 10l5 5 5-5"/>',
+  right: '<path d="M9.5 6l6 6-6 6"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/>',
@@ -418,6 +419,61 @@ function render() {
   renderList();
 }
 
+// Iniciales y color de cada viajero (para los círculos de la tarjeta del próximo viaje)
+const AV_COLORS = ['#ff9f0a', '#30d158', '#0a84ff', '#bf5af2', '#ff375f', '#40c8e0', '#ffd60a', '#ac8e68'];
+const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
+function avatarStack(ids, max = 5) {
+  const shown = ids.slice(0, max);
+  const color = (id) => AV_COLORS[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % AV_COLORS.length];
+  return `<span class="av-stack">${shown.map((id) => `<span class="av" style="background:${color(id)}">${esc(initials(personName(id)))}</span>`).join('')}${ids.length > max ? `<span class="av more">+${ids.length - max}</span>` : ''}</span>`;
+}
+const REGION_EMOJI = { es: '🇪🇸', eu: '🇪🇺', world: '🌍' };
+
+// Próximo viaje: tarjeta llamativa como el próximo plan de BingAPP (degradado según el destino, brillo,
+// emoji que se balancea, cuenta atrás en grande, lo primero del plan, viajeros, papeles y maleta).
+let ncShown = false; // la tarjeta solo entra animada la primera vez (luego se repinta a menudo: sincronización, cambios…)
+function nextTripCard(t, w) {
+  const today = todayISO();
+  const len = tripLen(t);
+  const day = w.state === 'now' ? daysBetween(t.start, today) + 1 : 0;
+  const count = w.state === 'now' ? { big: `Día ${day}`, small: `de ${len}` }
+    : w.days === 0 ? { big: 'Hoy', small: '¡nos vamos!' }
+    : w.days === 1 ? { big: 'Mañana', small: '¡a hacer la maleta!' }
+    : { big: String(w.days), small: 'días' };
+  // Lo siguiente del plan: hoy en adelante (durante el viaje) o lo primero del viaje
+  const from = w.state === 'now' ? today : t.start;
+  const nextItem = t.plan.filter((p) => p.date && p.date >= from && p.date <= t.end)
+    .sort((a, b) => `${a.date}${a.time || '99'}`.localeCompare(`${b.date}${b.time || '99'}`))[0];
+  const people = tripPeople(t);
+  const issues = docIssues(t);
+  const packed = t.pack.filter((x) => x.done).length;
+  const progress = w.state === 'now' ? Math.round((day / len) * 100) : 0;
+  const whenNext = nextItem && (nextItem.date === today ? 'Hoy' : nextItem.date === addDays(today, 1) ? 'Mañana' : cap(fmtDay(nextItem.date, { weekday: 'short', day: 'numeric' })));
+  return `
+    <button type="button" class="next-card region-${t.region} ${w.state}${ncShown ? '' : ' anim'}" data-open="${t.id}" aria-label="Abrir el viaje a ${esc(t.name)}">
+      <span class="nc-shine"></span>
+      <span class="nc-top">
+        <span class="nc-pill">${icon(w.state === 'now' ? 'plane' : 'suitcase', 14)} ${w.state === 'now' ? 'De viaje' : 'Próximo viaje'}</span>
+        <span class="nc-count"><b>${esc(count.big)}</b><small>${esc(count.small)}</small></span>
+      </span>
+      <span class="nc-body">
+        <span class="nc-emoji">${REGION_EMOJI[t.region]}</span>
+        <span class="nc-text">
+          <span class="nc-title">${esc(t.name)}</span>
+          <span class="nc-when">${esc(fmtRange(t))} · ${plural(len, 'día', 'días')}</span>
+          ${nextItem ? `<span class="nc-where">${icon(KINDS[nextItem.kind].icon, 14)} ${esc(whenNext)}${nextItem.time ? ` ${esc(nextItem.time)}` : ''} · ${esc(nextItem.title || KINDS[nextItem.kind].label)}</span>` : ''}
+        </span>
+      </span>
+      ${w.state === 'now' ? `<span class="nc-progress"><i style="width:${progress}%"></i></span>` : ''}
+      <span class="nc-chips">
+        <span class="nc-chip ${issues ? 'warn' : ''}">${icon(issues ? 'alert' : 'check', 13)} ${issues ? plural(issues, 'papel por revisar', 'papeles por revisar') : 'Papeles en regla'}</span>
+        ${t.pack.length ? `<span class="nc-chip">${icon('suitcase', 13)} Maleta ${packed}/${t.pack.length}</span>` : ''}
+        ${num(t.budget) ? `<span class="nc-chip">${icon('wallet', 13)} ${eur(tripCosts(t).total)} de ${eur(num(t.budget))}</span>` : ''}
+      </span>
+      <span class="nc-foot">${people.length ? `${avatarStack(people)}<span>${people.length === 1 ? esc(personName(people[0])) : `${people.length} viajeros`}</span>` : '<span>Sin viajeros</span>'}<span class="nc-tap">Ver viaje ${icon('right', 14)}</span></span>
+    </button>`;
+}
+
 function renderSummary() {
   const today = todayISO();
   const upcoming = data.trips.filter((t) => t.end >= today).sort((a, b) => (a.start < b.start ? -1 : 1));
@@ -429,23 +485,20 @@ function renderSummary() {
     return s + (a <= b ? daysBetween(a, b) + 1 : 0);
   }, 0);
   const issues = upcoming.reduce((s, t) => s + docIssues(t), 0);
-  const w = next && tripWhen(next);
-  $('summary').classList.toggle('alert', issues > 0);
-  $('summary').innerHTML = `
-    <p class="label">${w?.state === 'now' ? 'De viaje' : 'Próximo viaje'}</p>
-    ${next ? `
-    <button type="button" class="next-trip" data-open="${next.id}">
-      <span class="big-stat">
-        ${w.state === 'now' ? `<span class="big-ok">${icon('plane', 30)}</span>` : `<span class="big-number">${w.days}</span><span class="big-unit">${w.days === 1 ? 'día' : 'días'}</span>`}
-        <span class="next-text"><b>${esc(next.name)}</b><small>${esc(w.state === 'now' ? w.text : fmtRange(next))}</small></span>
-      </span>
-    </button>` : `
-    <div class="big-stat"><span class="big-ok">${icon('suitcase', 30)}</span><span class="big-label">${data.trips.length ? 'Ningún viaje a la vista' : 'Aún no hay viajes'}</span></div>`}
+  const tiles = `
     <dl class="tiles">
       <div><dt>Próximos</dt><dd>${upcoming.length}</dd></div>
       <div><dt>Días en ${year}</dt><dd>${daysYear}</dd></div>
       <div class="${issues ? 't-soon' : ''}"><dt>Documentos</dt><dd>${issues ? issues : `<span class="t-ok">${icon('check', 22)}</span>`}</dd></div>
     </dl>`;
+  // Con un viaje a la vista, la tarjeta de colores y debajo las cifras; si no, la tarjeta de siempre
+  $('summary').className = next ? 'summary hero' : 'card summary';
+  $('summary').classList.toggle('alert', issues > 0);
+  $('summary').innerHTML = next ? nextTripCard(next, tripWhen(next)) + tiles : `
+    <p class="label">Próximo viaje</p>
+    <div class="big-stat"><span class="big-ok">${icon('suitcase', 30)}</span><span class="big-label">${data.trips.length ? 'Ningún viaje a la vista' : 'Aún no hay viajes'}</span></div>
+    ${tiles}`;
+  if (next) ncShown = true;
 }
 
 function renderFilters() {
