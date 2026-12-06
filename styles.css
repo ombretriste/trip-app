@@ -1089,3 +1089,60 @@ main > * {
   .next-card, .nc-shine, .nc-emoji { animation: none !important; }
 }
 :root[data-ui="apple"] .summary.hero .tiles div { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ---------- 0.6.0: icono del destino y resumen emergente del próximo viaje ---------- */
+/* Emoji del destino en la lista y en la ficha (sobre el color de la zona, muy suave) */
+.item-icon.emoji-tile { font-size: 24px; line-height: 1; color: inherit; background: color-mix(in srgb, var(--c) 18%, transparent); }
+:root[data-ui="apple"] .item-icon.emoji-tile { background: color-mix(in srgb, var(--c) 22%, var(--surface-2)); }
+:root[data-ui="apple"][data-theme="light"] .item-icon.emoji-tile { background: color-mix(in srgb, var(--c) 16%, #fff); }
+
+/* Selector de icono en el editor del viaje */
+.icon-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.icon-pick button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: transparent; font-size: 22px; line-height: 1; }
+.icon-pick button.on { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.icon-pick .ip-auto { display: inline-flex; width: auto; gap: 6px; padding: 0 12px 0 8px; font-size: 14px; font-weight: 600; }
+.icon-pick .ip-auto span { font-size: 22px; }
+:root[data-ui="apple"] .icon-pick button { border: 0; background: var(--surface-2); }
+:root[data-ui="apple"][data-theme="light"] .icon-pick button { background: #fff; }
+:root[data-ui="apple"] .icon-pick button.on { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* Resumen emergente: franja de color del destino, emoji grande que sobresale y cuenta atrás */
+.trip-pop {
+  --grad-card: linear-gradient(135deg, #fb923c 0%, #f43f5e 55%, #be123c 100%);
+  max-width: 440px; max-height: calc(100dvh - 32px); overflow: hidden auto; gap: 10px;
+  padding: 0 0 16px !important; border-radius: 22px; border-bottom: 1px solid var(--line); animation: pop-in .22s ease;
+}
+.trip-pop.region-es { --grad-card: linear-gradient(135deg, #a3e635 0%, #22c55e 50%, #0d9488 100%); }
+.trip-pop.region-eu { --grad-card: linear-gradient(135deg, #38bdf8 0%, #3b82f6 50%, #6d28d9 100%); }
+.trip-pop.region-world { --grad-card: linear-gradient(135deg, #fbbf24 0%, #f97316 45%, #e11d48 100%); }
+.tp-hero { position: relative; flex: none; display: flex; align-items: flex-end; justify-content: space-between; height: 104px; padding: 0 18px 12px; overflow: visible; color: #fff;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .22), transparent 55%), var(--grad-card); }
+.tp-hero .nc-shine { overflow: hidden; }
+.tp-emoji { position: relative; z-index: 1; display: grid; place-items: center; width: 74px; height: 74px; margin-bottom: -40px; border-radius: 22px; background: #fff; font-size: 42px; line-height: 1;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .22); animation: nc-bob 3s ease-in-out infinite; }
+:root[data-theme="dark"] .tp-emoji { background: #f2f2f7; box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 0 3px rgba(255, 255, 255, .14); }
+.tp-count { font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.tp-count small { font-size: 15px; font-weight: 600; opacity: .9; }
+.trip-pop h2 { margin: 0; padding: 34px 18px 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; overflow-wrap: anywhere; }
+.tp-facts { display: grid; gap: 9px; padding: 4px 18px; }
+.tp-facts p { display: flex; align-items: flex-start; gap: 10px; margin: 0; font-size: 16px; line-height: 1.35; }
+.tp-facts svg { flex: none; color: var(--accent); margin-top: 1px; }
+.tp-facts p.warn, .tp-facts p.warn svg { color: var(--warn); }
+.tp-facts p.ok svg { color: var(--ok); }
+.trip-pop .opt-label { margin: 4px 18px 0 !important; }
+.tp-plan { display: grid; margin: 0 18px; border-radius: 14px; overflow: hidden; background: var(--surface-2); }
+:root[data-ui="apple"][data-theme="light"] .tp-plan { background: #f2f2f7; }
+.tp-row { position: relative; display: flex; align-items: center; gap: 10px; padding: 9px 12px; }
+.tp-row + .tp-row::after { content: ''; position: absolute; top: 0; left: 56px; right: 0; height: .5px; background: var(--line); }
+.tp-row .plan-icon { flex-basis: 32px; width: 32px; height: 32px; }
+.tp-row b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-row small { font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-empty, .tp-notes { margin: 0 18px !important; line-height: 1.45; }
+.tp-actions { display: flex; justify-content: space-between; gap: 10px; margin: 6px 18px 0; }
+.tp-actions button { flex: 1; justify-content: center; }
+:root[data-ui="apple"] .trip-pop { border: 0; border-radius: 16px; }
+@media (prefers-reduced-motion: reduce) { .tp-emoji { animation: none; } }
+.tp-row .item-main { flex: 1; min-width: 0; overflow: hidden; }
+.tp-row b, .tp-row small { display: block; }
+.tp-actions .ghost-btn { flex: 0 0 auto; padding-inline: 20px; }
+.tp-actions .done-btn { flex: 1; white-space: nowrap; }

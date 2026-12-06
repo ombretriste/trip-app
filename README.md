@@ -2,7 +2,7 @@
 
 *by OmT Finance*
 
-Versión **0.5.0** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
+Versión **0.6.0** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
 
 App web instalable (PWA) para organizar los viajes: plan día a día, documentos de cada viajero en regla (con DocCTRL), gastos y maleta. Mismo estilo que las demás apps de OmT, en tonos coral.
 
@@ -18,6 +18,8 @@ App web instalable (PWA) para organizar los viajes: plan día a día, documentos
 
 - Pantalla de inicio con el logo; al pulsar **Entrar** se pasa a la app. Siempre en vertical.
 - **Próximo viaje** (desde la 0.5.0, como el próximo plan de BingAPP): tarjeta de colores según el destino (España en verdes, Europa en azules, resto del mundo en coral) con un brillo que la recorre, el emoji del destino, la cuenta atrás en grande («24 días», «Mañana», «Hoy» o «Día 2 de 4» con barra de progreso), lo siguiente del plan, chips de papeles, maleta y presupuesto, y los viajeros en círculos de colores. Debajo, viajes próximos, días de viaje del año y documentos pendientes.
+- **Icono del destino** (0.6.0): `destinos.js` lee el nombre del viaje y elige el tipo de viaje (playa 🏖️, esquí ⛷️, crucero 🚢…), un sitio emblemático (París 🗼, Nueva York 🗽, Roma 🏛️…) o la bandera del país (países, comunidades y ciudades de España y del mundo). Si no lo encuentra, pregunta el país al buscador de lugares de Open-Meteo (gratis, sin clave; solo se envía el nombre del sitio, y está permitido en la CSP de `vercel.json`) y lo guarda en el viaje (`cc`, `ccFor`). En el editor se puede elegir otro icono a mano (`icon`) y, en un viaje nuevo, la zona (España, Europa, resto del mundo) se propone sola según el destino.
+- **Resumen emergente** (0.6.0): al tocar la tarjeta del próximo viaje sale un resumen grande (como el del próximo plan de BingAPP): emoji, cuenta atrás, fechas, zona y bandera, viajeros, papeles, maleta, gasto, lo primero del plan y notas; «Ver viaje completo» abre la ficha.
 - Filtro **Próximos / Pasados / Todos** y buscador (destino, notas, reservas, lugares…).
 - **Viaje**: destino, ida y vuelta, dónde (España, Europa UE/Schengen o resto del mundo), quién viaja, presupuesto y notas. Ficha con cuatro pestañas:
   - **Plan**: un bloque por día con vuelos, trenes o buses, coche de alquiler, alojamiento, actividades, restaurantes y otros, con hora, lugar (enlace al mapa), localizador (se copia con un toque) y precio. Alojamiento y coche muestran los días que siguen activos. **Al calendario** descarga un `.ics` con el viaje y cada reserva.

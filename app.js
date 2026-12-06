@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en la pantalla de inicio). Arreglos y ajustes: 0.x.y; novedades: 0.x.0.
-const APP_VERSION = '0.5.0';
+const APP_VERSION = '0.6.0';
 // Uso de la app en Vercel Analytics: es una sola página, así que cada función se cuenta como una
 // página virtual. Solo se envía el nombre de la función, nunca datos de la app.
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -242,6 +242,9 @@ function cleanTrip(t) {
     people: Array.isArray(t.people) ? t.people.map(String) : [],
     budget: str(t.budget),
     notes: str(t.notes),
+    icon: typeof t.icon === 'string' ? t.icon.slice(0, 16) : '', // emoji elegido a mano ('' = automático)
+    cc: /^[A-Z]{2}$/.test(t.cc || '') ? t.cc : '', // país detectado por el buscador de lugares
+    ccFor: str(t.ccFor), // para qué nombre se buscó (si cambia el destino, se vuelve a buscar)
     plan: arr(t.plan).map((p) => ({
       id: String(p.id), kind: KINDS[p.kind] ? p.kind : 'other', date: isISO(p.date) ? p.date : '', time: /^\d{2}:\d{2}$/.test(p.time || '') ? p.time : '',
       until: isISO(p.until) ? p.until : '', title: str(p.title), place: str(p.place), ref: str(p.ref), cost: str(p.cost), notes: str(p.notes),
@@ -428,6 +431,42 @@ function avatarStack(ids, max = 5) {
   return `<span class="av-stack">${shown.map((id) => `<span class="av" style="background:${color(id)}">${esc(initials(personName(id)))}</span>`).join('')}${ids.length > max ? `<span class="av more">+${ids.length - max}</span>` : ''}</span>`;
 }
 const REGION_EMOJI = { es: '🇪🇸', eu: '🇪🇺', world: '🌍' };
+// Icono del viaje: el elegido a mano o el que sale del destino (destinos.js); si no, el de la zona
+// Iconos para elegir a mano en el editor
+const ICON_CHOICES = ['✈️', '🏖️', '🏝️', '🏔️', '⛷️', '🏛️', '🏙️', '🏰', '🚢', '🚗', '🏕️', '🏡', '🎢', '🎶', '🍷', '💼', '💒', '❤️'];
+const tripEmoji = (t) => t.icon || destEmoji(t.name, t.cc) || REGION_EMOJI[t.region];
+// Países de la UE y del espacio Schengen (para proponer «Europa» al escribir el destino)
+const EU_CC = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI SE IS NO CH LI AD MC SM VA EU'.split(' '));
+const regionFor = (cc) => (!cc ? '' : cc === 'ES' ? 'es' : EU_CC.has(cc) ? 'eu' : 'world');
+
+// Destinos que no están en la lista: se pregunta el país al buscador de lugares de Open-Meteo (gratis,
+// sin clave ni cookies; solo se envía el nombre del sitio) y se guarda en el viaje para no repetirlo.
+const geoTried = new Set();
+async function ensureCountry(t) {
+  if (t.icon || destEmoji(t.name)) return;
+  const q = destQuery(t.name);
+  const key = destNorm(q);
+  if (!key || t.ccFor === key || geoTried.has(key)) return;
+  geoTried.add(key);
+  try {
+    const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=es&format=json`);
+    if (!res.ok) throw new Error(`http ${res.status}`);
+    const list = (await res.json()).results || [];
+    // Un país con ese nombre; si no, el sitio más poblado
+    const best = list.find((r) => /^PCL/.test(r.feature_code || '')) || list.slice().sort((a, b) => (b.population || 0) - (a.population || 0))[0];
+    const cur = findTrip(t.id);
+    if (!cur || destNorm(destQuery(cur.name)) !== key) return;
+    cur.cc = /^[A-Z]{2}$/.test(best?.country_code || '') ? best.country_code : '';
+    cur.ccFor = key;
+    touch(cur);
+    render();
+    redrawDetail();
+  } catch (err) {
+    geoTried.delete(key); // sin conexión o error: se reintenta más tarde
+    console.warn(err);
+  }
+}
+const ensureAllCountries = () => data.trips.forEach((t) => { if (t.end >= todayISO()) ensureCountry(t); });
 
 // Próximo viaje: tarjeta llamativa como el próximo plan de BingAPP (degradado según el destino, brillo,
 // emoji que se balancea, cuenta atrás en grande, lo primero del plan, viajeros, papeles y maleta).
@@ -450,14 +489,14 @@ function nextTripCard(t, w) {
   const progress = w.state === 'now' ? Math.round((day / len) * 100) : 0;
   const whenNext = nextItem && (nextItem.date === today ? 'Hoy' : nextItem.date === addDays(today, 1) ? 'Mañana' : cap(fmtDay(nextItem.date, { weekday: 'short', day: 'numeric' })));
   return `
-    <button type="button" class="next-card region-${t.region} ${w.state}${ncShown ? '' : ' anim'}" data-open="${t.id}" aria-label="Abrir el viaje a ${esc(t.name)}">
+    <button type="button" class="next-card region-${t.region} ${w.state}${ncShown ? '' : ' anim'}" data-summary="${t.id}" aria-label="Resumen del viaje a ${esc(t.name)}">
       <span class="nc-shine"></span>
       <span class="nc-top">
         <span class="nc-pill">${icon(w.state === 'now' ? 'plane' : 'suitcase', 14)} ${w.state === 'now' ? 'De viaje' : 'Próximo viaje'}</span>
         <span class="nc-count"><b>${esc(count.big)}</b><small>${esc(count.small)}</small></span>
       </span>
       <span class="nc-body">
-        <span class="nc-emoji">${REGION_EMOJI[t.region]}</span>
+        <span class="nc-emoji">${esc(tripEmoji(t))}</span>
         <span class="nc-text">
           <span class="nc-title">${esc(t.name)}</span>
           <span class="nc-when">${esc(fmtRange(t))} · ${plural(len, 'día', 'días')}</span>
@@ -470,8 +509,59 @@ function nextTripCard(t, w) {
         ${t.pack.length ? `<span class="nc-chip">${icon('suitcase', 13)} Maleta ${packed}/${t.pack.length}</span>` : ''}
         ${num(t.budget) ? `<span class="nc-chip">${icon('wallet', 13)} ${eur(tripCosts(t).total)} de ${eur(num(t.budget))}</span>` : ''}
       </span>
-      <span class="nc-foot">${people.length ? `${avatarStack(people)}<span>${people.length === 1 ? esc(personName(people[0])) : `${people.length} viajeros`}</span>` : '<span>Sin viajeros</span>'}<span class="nc-tap">Ver viaje ${icon('right', 14)}</span></span>
+      <span class="nc-foot">${people.length ? `${avatarStack(people)}<span>${people.length === 1 ? esc(personName(people[0])) : `${people.length} viajeros`}</span>` : '<span>Sin viajeros</span>'}<span class="nc-tap">Ver resumen ${icon('right', 14)}</span></span>
     </button>`;
+}
+
+// Resumen emergente del próximo viaje (como el del próximo plan de BingAPP): lo esencial en grande y,
+// desde ahí, «Ver viaje completo» abre la ficha con el plan, los papeles, los gastos y la maleta.
+function openTripSummary(id) {
+  const t = findTrip(id);
+  if (!t) return;
+  trackLabel('resumen-proximo-viaje');
+  closeSheet();
+  const back = document.createElement('div');
+  back.className = 'sheet-backdrop center';
+  const w = tripWhen(t);
+  const today = todayISO();
+  const len = tripLen(t);
+  const day = w.state === 'now' ? daysBetween(t.start, today) + 1 : 0;
+  const count = w.state === 'now' ? `Día ${day} <small>de ${len}</small>`
+    : w.days === 0 ? 'Hoy' : w.days === 1 ? 'Mañana' : `${w.days} <small>días</small>`;
+  const from = w.state === 'now' ? today : t.start;
+  const upcoming = t.plan.filter((p) => p.date && p.date >= from && p.date <= t.end)
+    .sort((a, b) => `${a.date}${a.time || '99'}`.localeCompare(`${b.date}${b.time || '99'}`)).slice(0, 4);
+  const people = tripPeople(t);
+  const issues = docIssues(t);
+  const c = tripCosts(t);
+  const packed = t.pack.filter((x) => x.done).length;
+  const country = destCountry(t.name) || t.cc;
+  const dayLabel = (d) => (d === today ? 'Hoy' : d === addDays(today, 1) ? 'Mañana' : cap(fmtDay(d, { weekday: 'short', day: 'numeric', month: 'short' })));
+  back.innerHTML = `
+    <section class="sheet trip-pop region-${t.region}" role="dialog" aria-modal="true" aria-label="Resumen del viaje">
+      <div class="tp-hero"><span class="nc-shine"></span><span class="tp-emoji">${esc(tripEmoji(t))}</span><span class="tp-count">${count}</span></div>
+      <h2>${esc(t.name)}</h2>
+      <div class="tp-facts">
+        <p>${icon('calendar', 18)}<span>${esc(fmtRange(t))} · ${plural(len, 'día', 'días')}</span></p>
+        <p>${icon(REGIONS[t.region].icon, 18)}<span>${esc(REGIONS[t.region].label)}${country && flagEmoji(country) ? ` · ${flagEmoji(country)}` : ''}</span></p>
+        <p>${icon('people', 18)}<span>${people.length ? esc(people.map(personName).join(', ')) : 'Sin viajeros'}</span></p>
+        <p class="${issues ? 'warn' : 'ok'}">${icon(issues ? 'alert' : 'check', 18)}<span>${issues ? `${plural(issues, 'papel', 'papeles')} por revisar` : 'Papeles en regla'}</span></p>
+        ${t.pack.length ? `<p>${icon('suitcase', 18)}<span>Maleta: ${packed} de ${t.pack.length} preparados</span></p>` : ''}
+        ${c.total || c.budget ? `<p>${icon('wallet', 18)}<span>${eur(c.total)}${c.budget ? ` de ${eur(c.budget)} de presupuesto` : ' entre reservas y gastos'}</span></p>` : ''}
+      </div>
+      ${upcoming.length ? `
+        <p class="opt-label">${w.state === 'now' ? 'Lo siguiente' : 'Lo primero del plan'}</p>
+        <div class="tp-plan">${upcoming.map((p) => `
+          <div class="tp-row k-${p.kind}"><span class="plan-icon">${icon(KINDS[p.kind].icon, 16)}</span>
+            <span class="item-main"><b>${esc(p.title || KINDS[p.kind].label)}</b><small>${esc(dayLabel(p.date))}${p.time ? ` · ${esc(p.time)}` : ''}${p.place ? ` · ${esc(p.place)}` : ''}</small></span></div>`).join('')}
+        </div>` : '<p class="muted small tp-empty">Aún no hay nada en el plan: añade vuelos, alojamiento y actividades desde el viaje.</p>'}
+      ${t.notes ? `<p class="muted small tp-notes">${esc(t.notes)}</p>` : ''}
+      <div class="tp-actions"><button class="ghost-btn" type="button" data-x>Cerrar</button><button class="done-btn" type="button" data-full>Ver viaje completo</button></div>
+    </section>`;
+  document.body.append(back);
+  back.addEventListener('click', (e) => { if (e.target === back) closeSheet(); });
+  back.querySelector('[data-x]').addEventListener('click', closeSheet);
+  back.querySelector('[data-full]').addEventListener('click', () => openTrip(t.id));
 }
 
 function renderSummary() {
@@ -515,7 +605,7 @@ function tripCard(t) {
   const sub = [fmtRange(t), plural(tripLen(t), 'día', 'días'), data.people.length > 1 ? who : ''].filter(Boolean).join(' · ');
   return `
     <button type="button" class="item trip-card region-${t.region} ${w.state}" data-open="${t.id}">
-      <span class="item-icon">${icon(REGIONS[t.region].icon, 22)}</span>
+      <span class="item-icon emoji-tile">${esc(tripEmoji(t))}</span>
       <span class="item-main">
         <span class="item-title">${esc(t.name)}</span>
         <span class="item-sub">${esc(sub)}</span>
@@ -578,7 +668,9 @@ const peopleChips = (selected) => `
 function openTripEditor(id) {
   const t = id ? findTrip(id) : null;
   let region = t?.region || 'eu';
+  let regionTouched = !!t; // en un viaje nuevo, la zona se propone sola según el destino hasta que se toque
   let people = t ? [...t.people] : data.people.slice(0, 1).map((p) => p.id);
+  let iconSel = t?.icon || '';
   const sheet = openSheet('editor-sheet tall', t ? 'Editar viaje' : 'Nuevo viaje');
   const start0 = t?.start || '';
   sheet.innerHTML = `
@@ -588,6 +680,8 @@ function openTripEditor(id) {
       <label class="fld"><span>Ida</span><input id="tr-start" type="date" value="${esc(start0)}"></label>
       <label class="fld"><span>Vuelta</span><input id="tr-end" type="date" value="${esc(t?.end || '')}"></label>
     </div>
+    <p class="opt-label">Icono</p>
+    <div class="icon-pick" id="tr-icons"></div>
     <p class="opt-label">Dónde</p>
     <div class="seg wrap" id="tr-region">
       ${Object.entries(REGIONS).map(([k, r]) => `<button type="button" data-r="${k}" class="${region === k ? 'on' : ''}">${esc(r.short || r.label)}</button>`).join('')}
@@ -612,13 +706,38 @@ function openTripEditor(id) {
     }[region];
   };
   note();
+  // Icono: «Automático» (lo que sale del destino) o uno elegido de la lista
+  const drawIcons = () => {
+    const name = q('#tr-name').value;
+    const auto = destEmoji(name, t && destNorm(destQuery(name)) === t.ccFor ? t.cc : '') || REGION_EMOJI[region];
+    q('#tr-icons').innerHTML = `<button type="button" class="ip-auto ${iconSel ? '' : 'on'}" data-ic=""><span>${esc(auto)}</span>Automático</button>`
+      + ICON_CHOICES.map((e) => `<button type="button" class="${iconSel === e ? 'on' : ''}" data-ic="${e}">${e}</button>`).join('');
+  };
+  drawIcons();
+  q('#tr-icons').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ic]');
+    if (!b) return;
+    iconSel = b.dataset.ic;
+    drawIcons();
+  });
+  q('#tr-name').addEventListener('input', () => {
+    drawIcons();
+    const r = regionFor(destCountry(q('#tr-name').value));
+    if (!regionTouched && r && r !== region) {
+      region = r;
+      sheet.querySelectorAll('#tr-region button').forEach((x) => x.classList.toggle('on', x.dataset.r === r));
+      note();
+    }
+  });
   q('[data-close]').addEventListener('click', () => (t ? openTrip(t.id) : closeSheet()));
   q('#tr-region').addEventListener('click', (e) => {
     const b = e.target.closest('[data-r]');
     if (!b) return;
     region = b.dataset.r;
+    regionTouched = true;
     sheet.querySelectorAll('#tr-region button').forEach((x) => x.classList.toggle('on', x === b));
     note();
+    drawIcons();
   });
   q('#tr-start').addEventListener('change', () => { if (!q('#tr-end').value || q('#tr-end').value < q('#tr-start').value) q('#tr-end').value = q('#tr-start').value; });
   sheet.querySelectorAll('#ed-people .chip').forEach((b) => b.addEventListener('click', () => {
@@ -633,7 +752,7 @@ function openTripEditor(id) {
     if (!name) return toast('Pon el destino');
     if (!start) return toast('Pon la fecha de ida');
     if (end < start) return toast('La vuelta es anterior a la ida');
-    const rec = { name, start, end, region, people, budget: q('#tr-budget').value.trim(), notes: q('#tr-notes').value.trim(), at: Date.now() };
+    const rec = { name, start, end, region, people, icon: iconSel, budget: q('#tr-budget').value.trim(), notes: q('#tr-notes').value.trim(), at: Date.now() };
     let trip = t;
     if (t) Object.assign(t, rec);
     else { trip = cleanTrip({ id: uid(), ...rec }); data.trips.push(trip); }
@@ -641,6 +760,7 @@ function openTripEditor(id) {
     if (!t) filter = trip.end < todayISO() ? 'past' : 'next';
     render();
     openTrip(trip.id);
+    ensureCountry(trip);
     toast(t ? 'Cambios guardados' : 'Viaje creado');
   });
   q('#tr-delete')?.addEventListener('click', () => {
@@ -683,7 +803,7 @@ function drawDetail() {
   const scroll = sheet.scrollTop;
   sheet.innerHTML = `
     <div class="sheet-head region-${t.region}">
-      <span class="item-icon">${icon(REGIONS[t.region].icon, 22)}</span>
+      <span class="item-icon emoji-tile">${esc(tripEmoji(t))}</span>
       <div class="head-text"><h2 class="sheet-title">${esc(t.name)}</h2>
         <p class="muted small">${esc([fmtRange(t), plural(tripLen(t), 'día', 'días'), REGIONS[t.region].short || REGIONS[t.region].label].join(' · '))}</p></div>
       <button class="icon-btn sm" type="button" data-edit aria-label="Editar viaje">${icon('edit', 17)}</button>
@@ -1477,7 +1597,8 @@ const HELP = [
   { icon: 'suitcase', title: 'Primeros pasos', items: [
     '<b>Instálala en el móvil</b> para abrirla como una app más: en el iPhone o iPad, desde Safari, botón Compartir › <b>Añadir a pantalla de inicio</b>; en Android, desde Chrome, menú de los tres puntos › <b>Instalar aplicación</b>. En el ordenador funciona en el navegador.',
     'Pulsa <b>Nuevo viaje</b> y pon el destino, las fechas de ida y vuelta, dónde es (España, Europa o resto del mundo), quién viaja y, si quieres, un presupuesto. Para verla con datos, en la pantalla vacía tienes <b>Ver un viaje de ejemplo</b>.',
-    'Arriba se ve el <b>próximo viaje</b> con la cuenta atrás (o «En curso» mientras dura), cuántos viajes tienes por delante, los días de viaje del año y los documentos pendientes de revisar.',
+    'Arriba se ve el <b>próximo viaje</b> en una tarjeta de colores con la cuenta atrás (o el día del viaje en que estás), lo siguiente del plan, los papeles, la maleta y quién viaja. Al tocarla sale un <b>resumen</b> y, desde ahí, <b>Ver viaje completo</b>.',
+    'Cada viaje lleva un <b>icono según el destino</b>: el tipo de viaje (playa, esquí, crucero…), un sitio emblemático (París, Nueva York…) o la bandera del país. Si el destino no está en la lista de la app, se pregunta el país a un buscador de lugares (Open-Meteo: solo se envía el nombre del sitio). En el editor del viaje puedes elegir otro icono a mano.',
     'Los viajes se filtran en <b>Próximos</b>, <b>Pasados</b> o <b>Todos</b>, y el buscador encuentra destinos, notas, reservas, lugares y localizadores.',
   ] },
   { icon: 'route', title: 'El plan día a día', items: [
@@ -1669,6 +1790,8 @@ $('people-row').addEventListener('click', (e) => {
   render();
 });
 document.querySelector('main').addEventListener('click', (e) => {
+  const sum = e.target.closest('[data-summary]');
+  if (sum) return openTripSummary(sum.dataset.summary);
   const open = e.target.closest('[data-open]');
   if (open) return openTrip(open.dataset.open);
   if (e.target.closest('[data-add]')) return openTripEditor();
@@ -1783,4 +1906,5 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
-syncNow().then(() => refreshLink());
+syncNow().then(() => { refreshLink(); ensureAllCountries(); });
+ensureAllCountries();

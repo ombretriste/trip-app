@@ -1,10 +1,11 @@
 // Cambia la versión al modificar archivos para que los móviles descarguen la nueva versión
-const CACHE = 'tripctrl-v17';
+const CACHE = 'tripctrl-v18';
 const ASSETS = [
   './',
   'index.html',
   'styles.css',
   'boot.js',
+  'destinos.js',
   'app.js',
   'manifest.webmanifest',
   'icons/icon.svg',
