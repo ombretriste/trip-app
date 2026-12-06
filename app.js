@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en la pantalla de inicio). Arreglos y ajustes: 0.x.y; novedades: 0.x.0.
-const APP_VERSION = '0.6.0';
+const APP_VERSION = '0.6.1';
 // Uso de la app en Vercel Analytics: es una sola página, así que cada función se cuenta como una
 // página virtual. Solo se envía el nombre de la función, nunca datos de la app.
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -566,28 +566,12 @@ function openTripSummary(id) {
 
 function renderSummary() {
   const today = todayISO();
-  const upcoming = data.trips.filter((t) => t.end >= today).sort((a, b) => (a.start < b.start ? -1 : 1));
-  const next = upcoming[0];
-  const year = today.slice(0, 4);
-  const daysYear = data.trips.reduce((s, t) => {
-    const a = t.start < `${year}-01-01` ? `${year}-01-01` : t.start;
-    const b = t.end > `${year}-12-31` ? `${year}-12-31` : t.end;
-    return s + (a <= b ? daysBetween(a, b) + 1 : 0);
-  }, 0);
-  const issues = upcoming.reduce((s, t) => s + docIssues(t), 0);
-  const tiles = `
-    <dl class="tiles">
-      <div><dt>Próximos</dt><dd>${upcoming.length}</dd></div>
-      <div><dt>Días en ${year}</dt><dd>${daysYear}</dd></div>
-      <div class="${issues ? 't-soon' : ''}"><dt>Documentos</dt><dd>${issues ? issues : `<span class="t-ok">${icon('check', 22)}</span>`}</dd></div>
-    </dl>`;
-  // Con un viaje a la vista, la tarjeta de colores y debajo las cifras; si no, la tarjeta de siempre
+  const next = data.trips.filter((t) => t.end >= today).sort((a, b) => (a.start < b.start ? -1 : 1))[0];
+  // Con un viaje a la vista, la tarjeta de colores (lo demás ya está en ella y en la lista); si no, un aviso sencillo
   $('summary').className = next ? 'summary hero' : 'card summary';
-  $('summary').classList.toggle('alert', issues > 0);
-  $('summary').innerHTML = next ? nextTripCard(next, tripWhen(next)) + tiles : `
+  $('summary').innerHTML = next ? nextTripCard(next, tripWhen(next)) : `
     <p class="label">Próximo viaje</p>
-    <div class="big-stat"><span class="big-ok">${icon('suitcase', 30)}</span><span class="big-label">${data.trips.length ? 'Ningún viaje a la vista' : 'Aún no hay viajes'}</span></div>
-    ${tiles}`;
+    <div class="big-stat"><span class="big-ok">${icon('suitcase', 30)}</span><span class="big-label">${data.trips.length ? 'Ningún viaje a la vista' : 'Aún no hay viajes'}</span></div>`;
   if (next) ncShown = true;
 }
 
