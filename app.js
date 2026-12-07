@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en la pantalla de inicio). Arreglos y ajustes: 0.x.y; novedades: 0.x.0.
-const APP_VERSION = '0.6.1';
+const APP_VERSION = '0.7.0';
 // Uso de la app en Vercel Analytics: es una sola página, así que cada función se cuenta como una
 // página virtual. Solo se envía el nombre de la función, nunca datos de la app.
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -435,6 +435,13 @@ const REGION_EMOJI = { es: '🇪🇸', eu: '🇪🇺', world: '🌍' };
 // Iconos para elegir a mano en el editor
 const ICON_CHOICES = ['✈️', '🏖️', '🏝️', '🏔️', '⛷️', '🏛️', '🏙️', '🏰', '🚢', '🚗', '🏕️', '🏡', '🎢', '🎶', '🍷', '💼', '💒', '❤️'];
 const tripEmoji = (t) => t.icon || destEmoji(t.name, t.cc) || REGION_EMOJI[t.region];
+// Icono con la bandera del país en la esquina (si el icono no es ya una bandera): así una ciudad queda
+// identificada aunque comparta emoji con otra (Burgos 🛡️🇪🇸, Orleans 🛡️🇫🇷)
+function tripIconHTML(t) {
+  const e = tripEmoji(t);
+  const flag = flagEmoji(destCountry(t.name) || t.cc);
+  return `<span class="ti-e">${esc(e)}</span>${flag && !isFlagEmoji(e) ? `<i class="ti-flag" aria-hidden="true">${flag}</i>` : ''}`;
+}
 // Países de la UE y del espacio Schengen (para proponer «Europa» al escribir el destino)
 const EU_CC = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI SE IS NO CH LI AD MC SM VA EU'.split(' '));
 const regionFor = (cc) => (!cc ? '' : cc === 'ES' ? 'es' : EU_CC.has(cc) ? 'eu' : 'world');
@@ -496,7 +503,7 @@ function nextTripCard(t, w) {
         <span class="nc-count"><b>${esc(count.big)}</b><small>${esc(count.small)}</small></span>
       </span>
       <span class="nc-body">
-        <span class="nc-emoji">${esc(tripEmoji(t))}</span>
+        <span class="nc-emoji">${tripIconHTML(t)}</span>
         <span class="nc-text">
           <span class="nc-title">${esc(t.name)}</span>
           <span class="nc-when">${esc(fmtRange(t))} · ${plural(len, 'día', 'días')}</span>
@@ -539,7 +546,7 @@ function openTripSummary(id) {
   const dayLabel = (d) => (d === today ? 'Hoy' : d === addDays(today, 1) ? 'Mañana' : cap(fmtDay(d, { weekday: 'short', day: 'numeric', month: 'short' })));
   back.innerHTML = `
     <section class="sheet trip-pop region-${t.region}" role="dialog" aria-modal="true" aria-label="Resumen del viaje">
-      <div class="tp-hero"><span class="nc-shine"></span><span class="tp-emoji">${esc(tripEmoji(t))}</span><span class="tp-count">${count}</span></div>
+      <div class="tp-hero"><span class="nc-shine"></span><span class="tp-emoji">${tripIconHTML(t)}</span><span class="tp-count">${count}</span></div>
       <h2>${esc(t.name)}</h2>
       <div class="tp-facts">
         <p>${icon('calendar', 18)}<span>${esc(fmtRange(t))} · ${plural(len, 'día', 'días')}</span></p>
@@ -589,7 +596,7 @@ function tripCard(t) {
   const sub = [fmtRange(t), plural(tripLen(t), 'día', 'días'), data.people.length > 1 ? who : ''].filter(Boolean).join(' · ');
   return `
     <button type="button" class="item trip-card region-${t.region} ${w.state}" data-open="${t.id}">
-      <span class="item-icon emoji-tile">${esc(tripEmoji(t))}</span>
+      <span class="item-icon emoji-tile">${tripIconHTML(t)}</span>
       <span class="item-main">
         <span class="item-title">${esc(t.name)}</span>
         <span class="item-sub">${esc(sub)}</span>
@@ -787,7 +794,7 @@ function drawDetail() {
   const scroll = sheet.scrollTop;
   sheet.innerHTML = `
     <div class="sheet-head region-${t.region}">
-      <span class="item-icon emoji-tile">${esc(tripEmoji(t))}</span>
+      <span class="item-icon emoji-tile">${tripIconHTML(t)}</span>
       <div class="head-text"><h2 class="sheet-title">${esc(t.name)}</h2>
         <p class="muted small">${esc([fmtRange(t), plural(tripLen(t), 'día', 'días'), REGIONS[t.region].short || REGIONS[t.region].label].join(' · '))}</p></div>
       <button class="icon-btn sm" type="button" data-edit aria-label="Editar viaje">${icon('edit', 17)}</button>
@@ -1582,7 +1589,7 @@ const HELP = [
     '<b>Instálala en el móvil</b> para abrirla como una app más: en el iPhone o iPad, desde Safari, botón Compartir › <b>Añadir a pantalla de inicio</b>; en Android, desde Chrome, menú de los tres puntos › <b>Instalar aplicación</b>. En el ordenador funciona en el navegador.',
     'Pulsa <b>Nuevo viaje</b> y pon el destino, las fechas de ida y vuelta, dónde es (España, Europa o resto del mundo), quién viaja y, si quieres, un presupuesto. Para verla con datos, en la pantalla vacía tienes <b>Ver un viaje de ejemplo</b>.',
     'Arriba se ve el <b>próximo viaje</b> en una tarjeta de colores con la cuenta atrás (o el día del viaje en que estás), lo siguiente del plan, los papeles, la maleta y quién viaja. Al tocarla sale un <b>resumen</b> y, desde ahí, <b>Ver viaje completo</b>.',
-    'Cada viaje lleva un <b>icono según el destino</b>: el tipo de viaje (playa, esquí, crucero…), un sitio emblemático (París, Nueva York…) o la bandera del país. Si el destino no está en la lista de la app, se pregunta el país a un buscador de lugares (Open-Meteo: solo se envía el nombre del sitio). En el editor del viaje puedes elegir otro icono a mano.',
+    'Cada viaje lleva un <b>icono según el destino</b>: el tipo de viaje (playa, esquí, crucero…), la ciudad (todas las capitales de provincia de España, las capitales y ciudades principales de Europa y las más conocidas del mundo tienen el suyo, con la bandera del país en la esquina) o la bandera del país. Si el destino no está en la lista de la app, se pregunta el país a un buscador de lugares (Open-Meteo: solo se envía el nombre del sitio). En el editor del viaje puedes elegir otro icono a mano.',
     'Los viajes se filtran en <b>Próximos</b>, <b>Pasados</b> o <b>Todos</b>, y el buscador encuentra destinos, notas, reservas, lugares y localizadores.',
   ] },
   { icon: 'route', title: 'El plan día a día', items: [

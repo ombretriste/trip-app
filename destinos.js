@@ -19,13 +19,142 @@ const DEST_KINDS = {
   congreso: '💼', trabajo: '💼', feria: '💼', 'viaje de trabajo': '💼',
 };
 
-// Sitios emblemáticos
+// Sitios emblemáticos que no son ciudades (parajes, monumentos, regiones con icono propio)
 const DEST_SIGHTS = {
-  paris: '🗼', 'nueva york': '🗽', 'new york': '🗽', manhattan: '🗽', londres: '💂', roma: '🏛️', atenas: '🏛️', venecia: '🛶',
-  egipto: '🐪', 'el cairo': '🐪', giza: '🐪', piramides: '🐪', petra: '🐪', 'desierto': '🐪', sahara: '🐪',
-  laponia: '🎅', rovaniemi: '🎅', 'polo norte': '🎅', 'machu picchu': '🦙', 'las vegas': '🎰', hollywood: '🎬',
-  agra: '🕌', 'taj mahal': '🕌', estambul: '🕌', kioto: '⛩️', 'monte fuji': '🗻', amsterdam: '🌷', pisa: '🍕', napoles: '🍕',
-  'sagrada familia': '⛪', vaticano: '⛪', 'gran canon': '🏜️', 'cataratas': '🌊', hawai: '🌺', maldivas: '🏝️', bali: '🌴',
+  piramides: '🐪', egipto: '🐪', petra: '🐪', desierto: '🐪', sahara: '🐪', 'polo norte': '🎅', laponia: '🎅',
+  'machu picchu': '🦙', 'taj mahal': '🕌', 'monte fuji': '🗻', 'sagrada familia': '🦎', vaticano: '⛪', 'gran canon': '🏜️',
+  cataratas: '🌊', 'cataratas del niagara': '🌊', niagara: '🌊', hawai: '🌺', maldivas: '🏝️', bali: '🌴', angkor: '🛕', 'angkor wat': '🛕',
+  'chichen itza': '🛕', stonehenge: '🗿', 'lago ness': '🦕', 'isla de pascua': '🗿', galapagos: '🐢', capadocia: '🎈',
+  transilvania: '🧛', 'selva negra': '🌲', uyuni: '🧂', 'salar de uyuni': '🧂', serengeti: '🦁', yellowstone: '🦬',
+  neuschwanstein: '🏰', 'mont saint michel': '🏰', versalles: '👑', 'cinque terre': '🌈', 'costa amalfitana': '🍋', toscana: '🌻',
+  provenza: '💜', dolomitas: '🏔️', fiordos: '🛳️', lofoten: '🐟', 'bahia de ha long': '⛵', 'ha long': '⛵', meteora: '🪨',
+  plitvice: '🏞️', 'lago bled': '🏞️', 'perito moreno': '🧊', 'el calafate': '🧊', patagonia: '🏔️', amazonas: '🌳', 'gran barrera': '🐠',
+  'monte saint michel': '🏰', 'mont blanc': '🏔️', 'costa brava': '🏖️', 'costa del sol': '☀️', 'picos de europa': '🏔️', 'sierra nevada': '⛷️',
+};
+
+// Ciudades con icono propio: capitales de provincia y de comunidad de España, capitales de país y de región
+// de Europa, ciudades más conocidas de Europa y del mundo. Formato: «nombre emoji» separados por comas,
+// agrupados por país (código de dos letras: da la bandera de la esquina y la zona del viaje).
+const DEST_CITY_LIST = {
+  ES: `madrid 🐻, barcelona 🦎, sevilla 💃, valencia 🥘, zaragoza ⛪, malaga ☀️, murcia 🍋, palma ⛵, palma de mallorca ⛵, las palmas 🏖️,
+    las palmas de gran canaria 🏖️, bilbao 🐶, alicante 🏖️, elche 🌴, cordoba 🕌, valladolid 🏛️, vigo 🦪, gijon ⚓, vitoria 🌳, vitoria gasteiz 🌳,
+    a coruna 🌊, la coruna 🌊, coruna 🌊, granada 🏰, oviedo 🍏, santa cruz de tenerife 🌋, tenerife 🌋, pamplona 🐂, iruña 🐂, almeria 🤠,
+    san sebastian 🍢, donostia 🍢, burgos 🛡️, santander ⛵, castellon 🍊, castello 🍊, albacete 🔪, logrono 🍷, badajoz 🌉, salamanca 🐸,
+    huelva 🦐, lleida 🐌, lerida 🐌, tarragona 🏛️, leon 🦁, cadiz 🎭, jaen 🫒, ourense ♨️, orense ♨️, girona 🏘️, gerona 🏘️, lugo 🏛️,
+    caceres 🏰, guadalajara 🌻, toledo ⚔️, ciudad real 🌬️, pontevedra 🐙, palencia 🌾, ceuta 🐟, melilla 🌿, avila 🧱, segovia 🐷, cuenca 🏚️,
+    soria 🌲, teruel 💞, huesca 🏔️, merida 🏛️, santiago de compostela 🐚, santiago 🐚, zamora ⛪, ibiza 🎉, eivissa 🎉, mallorca 🏝️,
+    menorca 🏝️, formentera 🏖️, lanzarote 🌋, gran canaria 🏜️, fuerteventura 🏄, la palma 🔭, la gomera 🌲, el hierro 🤿, benidorm 🏙️,
+    marbella 🛥️, ronda 🌉, sitges 🌈, jerez 🐎, jerez de la frontera 🐎, ponferrada 🏰, cartagena 🏛️, torremolinos 🏖️, nerja 🏖️,
+    cordoba andalucia 🕌, peniscola 🏰, altea 🎨, calpe 🪨, denia 🦐, conil 🏖️, sanlucar 🍷, ubeda 🏛️, baeza 🏛️, frigiliana 🏘️`,
+  PT: `lisboa 🚋, oporto 🍷, porto 🍷, braga ⛪, coimbra 🎓, faro 🏖️, aveiro 🛶, evora 🏛️, funchal 🌺, madeira 🌺, azores 🐋, ponta delgada 🐋,
+    sintra 🏰, guimaraes 🏰, viseu 🍇, leiria 🏰, setubal 🐬, viana do castelo 🌉, braganca 🏰, santarem 🐎, beja 🌾, cascais 🏖️,
+    albufeira 🏖️, nazare 🌊, obidos 🍒`,
+  FR: `paris 🗼, marsella ⚓, lyon 🦁, toulouse 🚀, tolosa 🚀, niza 🏖️, nantes 🐘, estrasburgo 🎄, montpellier ☀️, burdeos 🍷, lille 🏘️, rennes 🏘️,
+    reims 🍾, dijon 🦉, orleans 🛡️, rouen ⛪, ruan ⛪, caen 🏰, tours 🍷, ajaccio 🏝️, corcega 🏝️, metz 🎨, grenoble 🏔️, annecy 🏞️,
+    chamonix ⛷️, biarritz 🏄, carcasona 🏰, carcassonne 🏰, avinon 🌉, avignon 🌉, nimes 🏛️, arles 🎨, cannes 🎬, saint tropez 🛥️, lourdes 🙏,
+    la rochelle ⚓, limoges 🍽️, clermont ferrand 🌋, besanzon ⌚, besancon ⌚, poitiers 🎢, amiens ⛪, brest ⚓, colmar 🏘️, pau 🏔️, bayona 🍫,
+    bayonne 🍫, perpinan 🏰, aix en provence ☀️, saint malo 🏰, chartres ⛪, normandia 🐄, bretana 🥞, alsacia 🥨`,
+  IT: `roma 🏛️, milan 👗, napoles 🍕, turin 🚗, palermo 🍊, genova 🌿, bolonia 🍝, florencia 🎨, bari 🫒, catania 🌋, venecia 🛶, verona 💘,
+    trieste ☕, padua 🎓, pisa 🗼, cagliari 🏖️, perugia 🍫, ancona ⚓, l aquila 🦅, laquila 🦅, potenza 🏔️, catanzaro 🌶️, reggio calabria 🌶️,
+    trento 🏔️, bolzano 🍎, aosta 🏔️, campobasso 🧀, siena 🐎, lucca 🎼, amalfi 🍋, sorrento 🍋, positano 🌅, capri 🏝️, rimini 🏖️, parma 🧀,
+    modena 🏎️, matera 🪨, lecce ⛪, siracusa 🏛️, taormina 🎭, ravena 🎨, ravenna 🎨, bergamo 🏰, ferrara 🚲, pescara 🏖️, salerno ⛵,
+    vicenza 🏛️, udine 🍷, mantua 🏰, brescia 🏛️, cerdena 🏝️, sicilia 🍋, san gimignano 🏰, assisi 🙏, asis 🙏, pompeya 🌋, sassari 🏝️`,
+  DE: `berlin 🐻, munich 🍺, munchen 🍺, hamburgo ⚓, hamburg ⚓, colonia ⛪, koln ⛪, frankfurt 🏦, francfort 🏦, stuttgart 🚗, dusseldorf 🛍️,
+    dresde 🏰, dresden 🏰, leipzig 🎼, hannover 🌳, hanover 🌳, nuremberg 🌭, nurnberg 🌭, bremen 🐓, potsdam 🏰, kiel ⛵, schwerin 🏰,
+    magdeburgo ⛪, magdeburg ⛪, erfurt ⛪, maguncia 🍷, mainz 🍷, wiesbaden ♨️, saarbrucken 🏭, heidelberg 🏰, friburgo 🌲, freiburg 🌲,
+    bonn 🎹, aquisgran ⛪, aachen ⛪, rothenburg 🏘️, weimar 📜, baden baden ♨️, lubeck 🍬, dortmund ⚽, bremerhaven ⚓`,
+  AT: `viena 🎡, wien 🎡, salzburgo 🎼, salzburg 🎼, innsbruck ⛷️, graz 🏰, linz 🎨, klagenfurt 🏞️, bregenz 🎭, hallstatt 🏞️, eisenstadt 🍷,
+    sankt polten 🏛️, st polten 🏛️`,
+  CH: `zurich 🍫, ginebra ⛲, geneve ⛲, berna 🐻, bern 🐻, basilea 🎨, basel 🎨, lucerna 🌉, luzern 🌉, lausana 🏅, lausanne 🏅, lugano 🏞️,
+    zermatt 🏔️, interlaken 🪂, st moritz ⛷️, saint moritz ⛷️, montreux 🎷, sion 🍷, neuchatel ⌚, friburgo suiza 🧀`,
+  BE: `bruselas ⚛️, bruxelles ⚛️, brujas 🦢, brugge 🦢, gante 🏰, gent 🏰, amberes 💎, antwerpen 💎, lieja 🧇, liege 🧇, namur 🏰, mons 🐉,
+    lovaina 🍺, leuven 🍺, hasselt 🍸, arlon 🏛️, ostende 🏖️`,
+  NL: `amsterdam 🌷, rotterdam 🌉, la haya ⚖️, den haag ⚖️, utrecht 🚲, eindhoven 💡, groninga 🎓, groningen 🎓, maastricht 🍷, haarlem 🌷,
+    delft 🏺, leiden 🎓, zwolle 🏛️, arnhem 🌉, den bosch 🍰, middelburgo ⛵, leeuwarden 🐄, assen 🏍️, lelystad ⛵, volendam 🧀, giethoorn 🛶`,
+  LU: `luxemburgo 🏰`,
+  GB: `londres 💂, london 💂, edimburgo 🏰, edinburgh 🏰, glasgow 🎶, manchester ⚽, liverpool 🎸, cardiff 🐉, belfast 🚢, oxford 🎓,
+    cambridge 🚣, bath ♨️, york 🚂, brighton 🎡, bristol 🌉, inverness 🦕, windsor 👑, canterbury ⛪, birmingham 🏭, leeds 🏛️, newcastle 🌉,
+    cornualles 🏖️, escocia 🏴, gales 🐉, highlands 🏔️, isla de skye 🏞️`,
+  IE: `dublin 🍀, cork 🏰, galway 🎻, killarney 🏞️, limerick 📜`,
+  DK: `copenhague 🧜‍♀️, aarhus 🌈, odense 📖, billund 🧱, legoland 🧱, aalborg 🍺`,
+  SE: `estocolmo 👑, stockholm 👑, gotemburgo ⚓, goteborg ⚓, malmo 🏙️, uppsala 🎓, kiruna 🌌, visby 🏰`,
+  NO: `oslo 😱, bergen 🏘️, tromso 🌌, stavanger 🏞️, trondheim ⛪, alesund 🏘️`,
+  FI: `helsinki 🧖, rovaniemi 🎅, turku 🏰, tampere 🏭`,
+  IS: `reikiavik 🌋, reykjavik 🌋`,
+  PL: `varsovia 🎹, warszawa 🎹, cracovia 🐉, krakow 🐉, breslavia 🧙, wroclaw 🧙, gdansk 🚢, poznan 🐐, lodz 🎬, katowice 🎵, lublin 🏰,
+    torun 🍪, szczecin ⚓, bydgoszcz 🛶, bialystok 🦬, rzeszow 🏰, kielce ⛰️, olsztyn 🏞️, opole 🎤, zakopane ⛷️, auschwitz 🕯️`,
+  CZ: `praga 🕰️, praha 🕰️, brno 🏰, karlovy vary ♨️, cesky krumlov 🏰, plzen 🍺, pilsen 🍺, olomouc ⛪, ostrava 🏭, kutna hora 💀, liberec 🏔️`,
+  SK: `bratislava 🏰, kosice ⛪`,
+  HU: `budapest ♨️, debrecen ⛪, eger 🍷, pecs 🏛️, szeged 🌶️, tokaj 🍷`,
+  RO: `bucarest 🏛️, brasov 🧛, bran 🧛, sibiu ⛪, cluj 🎶, cluj napoca 🎶, timisoara 🌹, constanta 🏖️`,
+  BG: `sofia ⛪, plovdiv 🏛️, varna 🏖️, burgas 🏖️`,
+  GR: `atenas 🏛️, tesalonica 🗼, salonica 🗼, santorini 🌅, mykonos 🌬️, miconos 🌬️, creta 🏝️, heraklion 🏛️, rodas 🏰, corfu 🏝️, delfos 🏛️,
+    olimpia 🏅, nauplio 🏰, zante 🐢, zakynthos 🐢, naxos 🏝️, paros 🏝️, chania ⚓`,
+  HR: `zagreb ❤️, dubrovnik 🏰, split 🏛️, zadar 🌅, pula 🏛️, hvar 🏝️, rovinj 🎨, korcula 🏰`,
+  SI: `liubliana 🐉, ljubljana 🐉, bled 🏞️, piran ⛵`,
+  RS: `belgrado 🏰, novi sad 🎶`,
+  ME: `kotor 🏰, budva 🏖️, podgorica 🌉`,
+  BA: `sarajevo 🕌, mostar 🌉`,
+  MK: `skopje 🗿, ohrid 🏞️`,
+  AL: `tirana 🎨, berat 🏘️, saranda 🏖️`,
+  MT: `la valeta 🏰, valletta 🏰`,
+  CY: `nicosia 🏛️, limasol 🏖️, pafos 🏛️, larnaca 🏖️`,
+  EE: `tallin 🏰, tallinn 🏰, tartu 🎓`,
+  LV: `riga 🎄`,
+  LT: `vilna ⛪, vilnius ⛪, kaunas 🏰`,
+  UA: `kiev ⛪, kyiv ⛪, odesa ⚓, odessa ⚓, leopolis ☕, lviv ☕`,
+  RU: `moscu 🪆, san petersburgo 🏛️`,
+  TR: `estambul 🕌, istanbul 🕌, ankara 🏛️, esmirna ⚓, izmir ⚓, antalya 🏖️, bodrum ⛵, efeso 🏛️, pamukkale ♨️, goreme 🎈, trebisonda 🏞️`,
+  MC: `monaco 🏎️, montecarlo 🎰`,
+  AD: `andorra la vella ⛷️`,
+  US: `nueva york 🗽, new york 🗽, manhattan 🗽, los angeles 🎬, hollywood 🎬, san francisco 🌉, chicago 🏙️, miami 🌴, las vegas 🎰,
+    washington 🏛️, boston 🦞, seattle ☕, nueva orleans 🎷, new orleans 🎷, orlando 🎢, honolulu 🌺, san diego 🐳, nashville 🤠, austin 🎸,
+    houston 🚀, dallas 🐂, filadelfia 🔔, philadelphia 🔔, denver 🏔️, atlanta 🍑, detroit 🚗, key west 🌅, cayo hueso 🌅, maui 🌺,
+    anchorage 🐻, salt lake city ⛷️, portland 🌲, phoenix 🌵, sedona 🌵, napa 🍷, palm springs 🌴, aspen ⛷️`,
+  CA: `toronto 🍁, vancouver 🏔️, montreal 🥯, quebec 🏰, ottawa 🍁, banff 🏞️, calgary 🤠, whistler ⛷️`,
+  MX: `ciudad de mexico 🌮, cdmx 🌮, cancun 🏖️, tulum 🏛️, playa del carmen 🌴, oaxaca 💀, puerto vallarta 🌅, los cabos 🐋, cabo san lucas 🐋,
+    monterrey ⛰️, san miguel de allende ⛪, guanajuato 🎨, acapulco 🏖️, cozumel 🤿, holbox 🦩, bacalar 🛶, puebla 🌶️`,
+  CU: `la habana 🚗, habana 🚗, varadero 🏖️, vinales 🚬, cayo coco 🏖️`,
+  DO: `punta cana 🌴, santo domingo ⛪, samana 🐋, bayahibe 🏖️`,
+  PR: `san juan de puerto rico 🏰`,
+  JM: `montego bay 🌴, kingston 🎶, negril 🌅`,
+  BS: `nassau 🏝️`,
+  PA: `ciudad de panama 🚢, canal de panama 🚢, bocas del toro 🏝️, san blas 🏝️`,
+  CR: `san jose de costa rica 🌋, tortuguero 🐢, monteverde 🌳, manuel antonio 🐒`,
+  GT: `antigua guatemala 🌋, tikal 🛕`,
+  CO: `bogota ☕, medellin 🌸, cartagena de indias 🏰, cali 💃, santa marta 🏖️, san andres 🏝️`,
+  PE: `lima 🐟, cusco ⛰️, cuzco ⛰️, arequipa 🌋, puno 🛶, titicaca 🛶, lago titicaca 🛶, nazca 🗿`,
+  EC: `quito ⛪, guayaquil 🌊, cuenca ecuador ⛪`,
+  BO: `la paz 🚡, sucre ⛪`,
+  CL: `santiago de chile 🏔️, valparaiso 🎨, atacama 🌌, san pedro de atacama 🌌, puerto natales 🏔️, torres del paine 🏔️, punta arenas 🐧`,
+  AR: `buenos aires 💃, mendoza 🍷, ushuaia 🐧, bariloche 🍫, iguazu 🌊, cordoba argentina ⛪, puerto madryn 🐋`,
+  UY: `montevideo 🧉, punta del este 🏖️, colonia del sacramento 🏘️`,
+  BR: `rio de janeiro 🎉, sao paulo 🏙️, salvador de bahia 🥁, florianopolis 🏄, manaos 🌳, brasilia 🏛️, fortaleza 🏖️, recife 🏖️,
+    foz do iguacu 🌊, paraty ⛵, buzios 🏖️, fernando de noronha 🐢`,
+  VE: `caracas 🏔️, isla margarita 🏝️, los roques 🏝️`,
+  JP: `tokio 🗼, tokyo 🗼, kioto ⛩️, kyoto ⛩️, osaka 🏯, hiroshima 🕊️, nara 🦌, sapporo ❄️, nikko ⛩️, hakone ♨️, kanazawa 🏯, okinawa 🏝️`,
+  CN: `pekin 🏮, beijing 🏮, shanghai 🥟, xian 🗿, chengdu 🐼, guilin ⛰️, hangzhou 🍵`,
+  HK: `hong kong 🌃`, MO: `macao 🎰, macau 🎰`, TW: `taipei 🧋`,
+  KR: `seul 🏯, seoul 🏯, busan 🏖️, jeju 🌋`,
+  TH: `bangkok 🛺, chiang mai 🐘, phuket 🏝️, krabi 🧗, koh samui 🥥, ko samui 🥥, koh phi phi 🏝️, ayutthaya 🛕, pattaya 🏖️`,
+  VN: `hanoi 🍜, ho chi minh 🛵, saigon 🛵, hoi an 🏮, hue 🏯, da nang 🌉, sapa 🌾`,
+  KH: `siem reap 🛕, phnom penh 🛕`, LA: `luang prabang 🛕, vientian 🛕`,
+  SG: `singapur 🦁, singapore 🦁`, MY: `kuala lumpur 🏙️, penang 🍜, langkawi 🏝️`,
+  ID: `yakarta 🏙️, jakarta 🏙️, ubud 🐒, lombok 🏝️, komodo 🦎, gili 🏝️, yogyakarta 🛕`,
+  PH: `manila 🏙️, palawan 🏝️, el nido 🏝️, boracay 🏖️, cebu 🏝️`,
+  IN: `delhi 🛕, nueva delhi 🛕, bombay 🎬, mumbai 🎬, agra 🕌, jaipur 🐘, goa 🏖️, varanasi 🪔, benares 🪔, udaipur 🏰, kerala 🌴, jodhpur 🏰`,
+  NP: `katmandu 🛕, kathmandu 🛕, pokhara 🏔️`, LK: `colombo 🐘, kandy 🛕`, MV: `male 🏝️`,
+  AE: `dubai 🏙️, abu dabi 🕌, abu dhabi 🕌`, QA: `doha 🏙️`, OM: `mascate 🕌, muscat 🕌`,
+  JO: `amman 🏛️, wadi rum 🏜️`, IL: `jerusalen 🕍, tel aviv 🏖️`, LB: `beirut 🌲`, UZ: `samarcanda 🕌`,
+  EG: `el cairo 🐪, cairo 🐪, giza 🐪, luxor 🛕, asuan ⛵, alejandria ⚓, hurghada 🤿, sharm el sheij 🤿`,
+  MA: `marrakech 🕌, marrakesh 🕌, fez 🏺, casablanca 🎬, tanger ⛵, chefchaouen 💙, rabat 🏛️, essaouira 🌊, merzouga 🐪, agadir 🏖️`,
+  TN: `tunez 🏛️, djerba 🏝️`, KE: `nairobi 🦒, mombasa 🏖️, masai mara 🦁`,
+  TZ: `zanzibar 🏝️, arusha 🦒, kilimanjaro 🏔️`,
+  ZA: `ciudad del cabo ⛰️, cape town ⛰️, johannesburgo 💎, kruger 🐘, durban 🏄`,
+  SN: `dakar 🥁`, NA: `windhoek 🏜️, sossusvlei 🏜️`, CV: ` praia 🏖️`, MU: `port louis 🏝️`,
+  AU: `sidney 🦘, sydney 🦘, melbourne ☕, brisbane 🐨, perth 🌅, cairns 🐠, adelaida 🍷, uluru 🪨`,
+  NZ: `auckland ⛵, queenstown 🪂, wellington 🌬️, rotorua ♨️`,
+  PF: `papeete 🌺, bora bora 🏝️, tahiti 🌺`,
 };
 
 // País por nombre (código de dos letras: de ahí sale la bandera)
@@ -88,20 +217,41 @@ const DEST_COUNTRIES = {
 const destNorm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').trim();
 const flagEmoji = (cc) => (/^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : '');
 
-// La entrada más larga que aparece como palabras enteras en el nombre
-function destFind(dict, text) {
-  const t = ` ${text} `;
-  let best = null;
-  for (const k of Object.keys(dict)) if ((!best || k.length > best.length) && t.includes(` ${destNorm(k)} `)) best = k;
-  return best ? dict[best] : null;
+// Ciudades: { nombre normalizado: [emoji, país] }
+const DEST_CITIES = {};
+for (const [cc, list] of Object.entries(DEST_CITY_LIST)) {
+  for (const item of list.split(',')) {
+    const it = item.trim();
+    const sp = it.lastIndexOf(' ');
+    if (sp > 0) DEST_CITIES[it.slice(0, sp)] = [it.slice(sp + 1), cc];
+  }
 }
 
-// Emoji del destino a partir del nombre; '' si no hay nada en la lista (entonces se busca el país fuera)
+// La entrada más larga que aparece como palabras enteras en el nombre («santiago de chile» antes que
+// «santiago»). Las claves se normalizan una sola vez por diccionario.
+const destKeys = new Map();
+function destFind(dict, text) {
+  if (!destKeys.has(dict)) destKeys.set(dict, Object.keys(dict).map((k) => [destNorm(k), k]).sort((x, y) => y[0].length - x[0].length));
+  const t = ` ${text} `;
+  for (const [nk, k] of destKeys.get(dict)) if (t.includes(` ${nk} `)) return dict[k];
+  return null;
+}
+
+// Emoji del destino a partir del nombre; '' si no hay nada en la lista (entonces se busca el país fuera).
+// Orden: tipo de viaje, sitio emblemático, ciudad con icono propio, bandera del país.
 function destEmoji(name, cc = '') {
   const t = destNorm(name);
-  return destFind(DEST_KINDS, t) || destFind(DEST_SIGHTS, t) || flagEmoji(destFind(DEST_COUNTRIES, t) || '') || flagEmoji(cc);
+  return destFind(DEST_KINDS, t) || destFind(DEST_SIGHTS, t) || destFind(DEST_CITIES, t)?.[0]
+    || flagEmoji(destFind(DEST_COUNTRIES, t) || '') || flagEmoji(cc);
 }
-const destCountry = (name) => destFind(DEST_COUNTRIES, destNorm(name)) || '';
+// País del destino (ciudad primero: «Córdoba» es España, «Córdoba Argentina» no)
+function destCountry(name) {
+  const t = destNorm(name);
+  return destFind(DEST_CITIES, t)?.[1] || destFind(DEST_COUNTRIES, t) || '';
+}
+const isFlagEmoji = (e) => /[\u{1F1E6}-\u{1F1FF}]{2}/u.test(e || '');
+
+// Nombres de ciudad que también son palabras corrientes («sal», «río», «tomar», «tarifa»…) no están en la lista a propósito.
 
 // Lo que se pregunta al buscador: sin «viaje a», «escapada a»… y solo el primer sitio («Roma y Florencia» → «Roma»)
 function destQuery(name) {

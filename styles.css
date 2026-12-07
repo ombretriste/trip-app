@@ -1146,3 +1146,13 @@ main > * {
 .tp-row b, .tp-row small { display: block; }
 .tp-actions .ghost-btn { flex: 0 0 auto; padding-inline: 20px; }
 .tp-actions .done-btn { flex: 1; white-space: nowrap; }
+
+/* ---------- 0.7.0: bandera del país en la esquina del icono del destino ---------- */
+.nc-emoji, .tp-emoji, .item-icon.emoji-tile { position: relative; }
+.ti-flag {
+  position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center;
+  width: 42%; height: 42%; border-radius: 50%; background: #fff; font-size: .42em; font-style: normal; line-height: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+}
+.item-icon.emoji-tile .ti-flag { right: -4px; bottom: -4px; width: 20px; height: 20px; font-size: 12px; }
+:root[data-theme="dark"] .ti-flag { background: #f2f2f7; }
