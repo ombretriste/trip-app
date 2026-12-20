@@ -894,6 +894,9 @@ main > * {
   mask-image: linear-gradient(to bottom, #000 calc(var(--fade-b, 100000px) - 44px), transparent calc(var(--fade-b, 100000px) + 2px));
 }
 
+/* La máscara recorta lo que sale del bloque: a la tarjeta del próximo viaje se le da hueco para su sombra (0 14px 34px) */
+main > .summary.hero { padding: 8px 24px 40px; margin: -8px -24px -40px; }
+
 /* Hoja de Información (menú ⋯) */
 .info-sheet { border-radius: 22px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 400px; text-align: center; }
 .info-sheet p { margin: 0; line-height: 1.45; }
