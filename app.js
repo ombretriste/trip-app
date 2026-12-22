@@ -1,7 +1,7 @@
 'use strict';
 
 // Versión de la app (se ve en la pantalla de inicio). Arreglos y ajustes: 0.x.y; novedades: 0.x.0.
-const APP_VERSION = '0.7.1';
+const APP_VERSION = '0.8.0';
 // Uso de la app en Vercel Analytics: es una sola página, así que cada función se cuenta como una
 // página virtual. Solo se envía el nombre de la función, nunca datos de la app.
 const track = (path) => { try { window.va?.('pageview', { path }); } catch (_) { /* sin analítica */ } };
@@ -43,6 +43,7 @@ const ICONS = {
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   chevron: '<path d="M7 10l5 5 5-5"/>',
   right: '<path d="M9.5 6l6 6-6 6"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.09 14H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.28-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.18l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17" r=".6" fill="currentColor"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/>',
@@ -1542,30 +1543,56 @@ setInterval(() => { if (!document.hidden) syncNow(); }, SYNC_EVERY_MS);
 
 // ---------- Menú ⋯ ----------
 
+// Por temas, como UnderCTRL: cada bloque (con `items`) despliega sus opciones debajo; solo hay uno
+// abierto a la vez y al abrir el menú están todos cerrados. Viajeros, la más usada, va suelta.
 const MENU = [
   { label: 'Viajeros', icon: 'people', run: () => openPeopleSheet() },
-  { label: 'Vínculo con DocCTRL', icon: 'link', run: () => openLinkSheet() },
-  { label: 'Sincronización en la nube', icon: 'cloud', run: () => openSyncSheet() },
-  { label: 'Opciones de visualización', icon: 'palette', run: () => openDisplaySheet() },
-  { label: 'Exportar copia', icon: 'download', run: () => exportBackup() },
-  { label: 'Importar copia', icon: 'upload', run: () => $('import-input').click() },
-  { label: 'Instrucciones de uso', icon: 'help', run: () => openHelpSheet() },
-  { label: 'Información', icon: 'info', run: () => openInfoSheet() },
+  { label: 'Ajustes', icon: 'gear', items: [
+    { label: 'Opciones de visualización', run: () => openDisplaySheet() },
+    { label: 'Vínculo con DocCTRL', run: () => openLinkSheet() },
+  ] },
+  { label: 'Nube y copias', icon: 'cloud', items: [
+    { label: 'Sincronización en la nube', run: () => openSyncSheet() },
+    { label: 'Exportar copia', run: () => exportBackup() },
+    { label: 'Importar copia', run: () => $('import-input').click() },
+  ] },
+  { label: 'Ayuda', icon: 'help', items: [
+    { label: 'Instrucciones de uso', run: () => openHelpSheet() },
+    { label: 'Información', run: () => openInfoSheet() },
+  ] },
 ];
 
 function openMenu() {
   const menu = $('menu');
-  menu.innerHTML = MENU.map((m, i) =>
+  menu.innerHTML = MENU.map((m, i) => m.items ? `
+    <button class="menu-item menu-group" role="menuitem" aria-expanded="false" data-g="${i}">${icon(m.icon, 20)}<span>${m.label}</span><i class="menu-chev">${icon('right', 16)}</i></button>
+    <div class="menu-sub" role="group" aria-label="${m.label}" inert><div>
+      ${m.items.map((x, j) => `<button class="menu-item" role="menuitem" data-i="${i}" data-j="${j}"><span>${x.label}</span></button>`).join('')}
+    </div></div>` :
     `<button class="menu-item" role="menuitem" data-i="${i}">${icon(m.icon, 20)}<span>${m.label}</span></button>`).join('');
-  menu.querySelectorAll('.menu-item').forEach((b) => b.addEventListener('click', () => {
+  const groups = [...menu.querySelectorAll('.menu-group')];
+  groups.forEach((g) => g.addEventListener('click', () => {
+    const open = g.getAttribute('aria-expanded') !== 'true';
+    groups.forEach((x) => {
+      const on = x === g && open;
+      x.setAttribute('aria-expanded', String(on));
+      x.nextElementSibling.inert = !on;
+    });
+  }));
+  menu.querySelectorAll('.menu-item[data-i]').forEach((b) => b.addEventListener('click', () => {
+    const m = MENU[b.dataset.i];
+    const it = b.dataset.j === undefined ? m : m.items[b.dataset.j];
     closeMenu();
-    trackLabel(MENU[b.dataset.i].label);
-    MENU[b.dataset.i].run();
+    trackLabel(it.label);
+    it.run();
   }));
   const r = $('menu-btn').getBoundingClientRect();
   menu.style.top = `${r.bottom + 6}px`;
   menu.style.right = `${Math.max(8, window.innerWidth - r.right)}px`;
+  // No se sale de la pantalla: altura según el hueco que queda debajo (también en móvil apaisado)
+  menu.style.maxHeight = `${Math.max(160, window.innerHeight - r.bottom - 18)}px`;
   menu.hidden = false;
+  menu.scrollTop = 0;
   $('menu-btn').setAttribute('aria-expanded', 'true');
 }
 function closeMenu() {
@@ -1606,7 +1633,7 @@ const HELP = [
   ] },
   { icon: 'link', title: 'Vínculo con DocCTRL', items: [
     'Si guardas tus documentos en <b>DocCTRL</b>, TripCTRL lee la caducidad del DNI, pasaporte, tarjeta sanitaria europea y carnet de conducir de cada viajero y te avisa si alguno <b>caduca antes o durante el viaje</b>, o si al pasaporte le quedan <b>menos de 6 meses</b> a la vuelta.',
-    'Para vincularlas: activa la <b>sincronización en la nube</b> aquí con el mismo usuario que en DocCTRL y luego <b>⋯ › Vínculo con DocCTRL</b> con la contraseña de DocCTRL (no se guarda).',
+    'Para vincularlas: activa la <b>sincronización en la nube</b> aquí con el mismo usuario que en DocCTRL y luego <b>⋯ › Ajustes › Vínculo con DocCTRL</b> con la contraseña de DocCTRL (no se guarda).',
     'Los viajeros se emparejan <b>por el nombre</b>: ponles el mismo que en DocCTRL. En <b>⋯ › Viajeros</b> puedes traer de golpe las personas de DocCTRL.',
     'Solo se lee el tipo de documento y su caducidad, nunca números ni fotos. Desde cada documento, ↗ lo abre en DocCTRL y <b>+</b> abre DocCTRL para añadir el que falta.',
   ] },
@@ -1615,10 +1642,10 @@ const HELP = [
     '<b>Maleta</b> es una lista para ir marcando lo que ya has metido. <b>Lista básica</b> añade lo típico según el destino (adaptador fuera de Europa, carnet si hay coche…) y <b>Desmarcar todo</b> la deja lista para el siguiente viaje.',
   ] },
   { icon: 'cloud', title: 'Nube, copias y estilo', items: [
-    '<b>⋯ › Sincronización en la nube</b>: con un usuario y una contraseña, tus viajes se mantienen iguales en todos tus dispositivos y con quien viaja contigo. Para crear la cuenta hace falta la clave de registro. Si cambiáis el mismo viaje a la vez, se queda el último cambio.',
+    '<b>⋯ › Nube y copias › Sincronización en la nube</b>: con un usuario y una contraseña, tus viajes se mantienen iguales en todos tus dispositivos y con quien viaja contigo. Para crear la cuenta hace falta la clave de registro. Si cambiáis el mismo viaje a la vez, se queda el último cambio.',
     'Los viajes se <b>cifran en tu dispositivo</b> antes de subirse: nadie más puede leerlos. Si olvidas la contraseña, los datos de la nube no se pueden recuperar.',
-    '<b>⋯ › Exportar copia</b> guarda un archivo con todos tus viajes; <b>Importar copia</b> lo carga en otro dispositivo (sustituye lo que haya).',
-    '<b>⋯ › Opciones de visualización</b>: modo oscuro, claro o automático y el estilo: <b>Apple</b> (por defecto, fondo liso y colores del sistema) u <b>OmT</b> (el de siempre, con fondos de color a elegir).',
+    '<b>⋯ › Nube y copias › Exportar copia</b> guarda un archivo con todos tus viajes; <b>Importar copia</b> lo carga en otro dispositivo (sustituye lo que haya).',
+    '<b>⋯ › Ajustes › Opciones de visualización</b>: modo oscuro, claro o automático y el estilo: <b>Apple</b> (por defecto, fondo liso y colores del sistema) u <b>OmT</b> (el de siempre, con fondos de color a elegir).',
   ] },
 ];
 const helpOpen = new Set();

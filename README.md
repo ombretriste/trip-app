@@ -2,7 +2,7 @@
 
 *by OmT Finance*
 
-Versión **0.7.1** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
+Versión **0.8.0** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
 
 App web instalable (PWA) para organizar los viajes: plan día a día, documentos de cada viajero en regla (con DocCTRL), gastos y maleta. Mismo estilo que las demás apps de OmT, en tonos coral.
 
@@ -26,7 +26,7 @@ App web instalable (PWA) para organizar los viajes: plan día a día, documentos
   - **Papeles**: lo que necesita cada viajero según el destino (DNI; DNI o pasaporte y tarjeta sanitaria europea en Europa; pasaporte con 6 meses de validez fuera; carnet si hay coche) y, fuera de Europa, visado y seguro de viaje. Con DocCTRL vinculado se comprueba la caducidad sola; sin él, se marca a mano.
   - **Gastos**: total (lo reservado en el plan + los gastos apuntados), por persona, barra del presupuesto y reparto por categorías.
   - **Maleta**: lista con casillas, «Lista básica» según el destino y «Desmarcar todo».
-- Menú ⋯: Viajeros, Vínculo con DocCTRL, Sincronización en la nube, Opciones de visualización (oscuro/claro/automático y cuatro fondos: Coral, Laguna, Atardecer y Noche), Exportar copia e Importar copia.
+- Menú ⋯ por bloques desplegables (desde la 0.8.0, como UnderCTRL; solo uno abierto a la vez): **Viajeros** suelto; **Ajustes** (Opciones de visualización —oscuro/claro/automático, estilo Apple u OmT y cuatro fondos: Coral, Laguna, Atardecer y Noche— y Vínculo con DocCTRL); **Nube y copias** (Sincronización en la nube, Exportar copia e Importar copia); **Ayuda** (Instrucciones de uso e Información).
 
 ## Vínculo con DocCTRL
 

@@ -1159,3 +1159,16 @@ main > .summary.hero { padding: 8px 24px 40px; margin: -8px -24px -40px; }
 }
 .item-icon.emoji-tile .ti-flag { right: -4px; bottom: -4px; width: 20px; height: 20px; font-size: 12px; }
 :root[data-theme="dark"] .ti-flag { background: #f2f2f7; }
+
+/* ---------- Menú ⋯ por bloques (0.8.0, como UnderCTRL) ---------- */
+.menu { overflow-y: auto; overscroll-behavior: contain; }
+.menu-group > span { flex: 1; text-align: left; }
+.menu-chev { display: grid; margin-left: 10px; font-style: normal; transition: transform .22s; }
+.menu-item .menu-chev svg, :root[data-ui="apple"] .menu-item .menu-chev svg { color: var(--muted); }
+.menu-group[aria-expanded="true"] .menu-chev { transform: rotate(90deg); }
+.menu-group[aria-expanded="true"] > span { font-weight: 600; }
+.menu-sub { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .22s ease, visibility .22s; }
+.menu-sub > div { min-height: 0; overflow: hidden; }
+.menu-group[aria-expanded="true"] + .menu-sub { grid-template-rows: 1fr; visibility: visible; }
+.menu-sub .menu-item { padding: 10px 12px 10px 44px; font-size: 15px; text-align: left; }
+@media (prefers-reduced-motion: reduce) { .menu-sub, .menu-chev { transition: none; } }
