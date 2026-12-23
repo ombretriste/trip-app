@@ -2,7 +2,7 @@
 
 *by OmT Finance*
 
-Versión **0.8.0** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
+Versión **0.8.1** (se muestra en la pantalla de inicio). Las correcciones y ajustes suben el último número (0.1.1); las novedades, el del medio (0.2.0).
 
 App web instalable (PWA) para organizar los viajes: plan día a día, documentos de cada viajero en regla (con DocCTRL), gastos y maleta. Mismo estilo que las demás apps de OmT, en tonos coral.
 
@@ -34,7 +34,7 @@ Igual que PayCTRL con UnderCTRL: con la nube activada en las dos apps con el **m
 
 ## Sincronización en la nube
 
-Como DocCTRL y TaskCTRL (`api/sync.js`): usuario y contraseña derivan con PBKDF2 una clave de acceso y otra de cifrado (sales `tripctrl-…`), los datos se cifran con AES-GCM en el dispositivo y el servidor solo guarda bloques ilegibles (claves `trip:`). Se fusiona viaje a viaje (gana el cambio más reciente; los borrados se respetan). Crear cuenta pide la misma clave de registro que UnderCTRL.
+Como DocCTRL y TaskCTRL (`api/sync.js`): usuario y contraseña derivan con PBKDF2 una clave de acceso y otra de cifrado (sales `tripctrl-…`), los datos se cifran con AES-GCM en el dispositivo y el servidor solo guarda bloques ilegibles (claves `trip:`). Se fusiona viaje a viaje (gana el cambio más reciente; los borrados se respetan). Crear cuenta pide la misma clave de registro que UnderCTRL. Límite de contraseñas incorrectas (0.8.1, `api/_guard.js`, igual en todas las apps): 10 cada 15 minutos por cuenta y conexión, y 200 a la hora por cuenta, que solo frena a conexiones que nunca han entrado; así un extraño no puede dejar fuera a quien ya usa la app. El vínculo con DocCTRL usa el mismo límite con la cuenta de DocCTRL.
 
 ## Configuración en Vercel
 
